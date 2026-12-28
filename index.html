@@ -1,128 +1,70 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>寒假三科闯关</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f172a">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0f172a;color:#e2e8f0;padding:24px 16px 60px;}
-  .wrap{max-width:860px;margin:0 auto;}
-  h1{font-size:26px;color:#fbbf24;margin-bottom:6px;}
-  .sub{color:#94a3b8;font-size:14px;margin-bottom:24px;line-height:1.6;}
-  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;}
-  .tool{background:linear-gradient(135deg,#1e293b,#334155);border:1px solid #475569;border-radius:12px;padding:14px 16px;text-decoration:none;color:#fff;display:block;transition:.15s;}
-  .tool:hover{transform:translateY(-2px);border-color:#fbbf24;}
-  .tool b{display:block;font-size:16px;margin-bottom:4px;}
-  .tool span{font-size:12.5px;color:#94a3b8;line-height:1.5;}
-  h2{font-size:20px;margin:34px 0 6px;padding-left:10px;border-left:4px solid #fbbf24;}
-  h2.m{border-color:#3b82f6;} h2.p{border-color:#06b6d4;} h2.c{border-color:#22c55e;}
-  .desc{font-size:13.5px;color:#94a3b8;margin:0 0 14px 14px;line-height:1.6;}
-  .card{background:#1e293b;border-radius:14px;margin-bottom:18px;overflow:hidden;border:1px solid #334155;}
-  .card img{width:100%;display:block;}
-  details{background:#1e293b;border-radius:12px;margin-bottom:12px;border:1px solid #334155;}
-  summary{cursor:pointer;padding:13px 16px;font-size:15px;font-weight:bold;color:#e2e8f0;list-style:none;}
-  summary::before{content:"▸ ";color:#fbbf24;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0f172a;color:#e2e8f0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+       max-width:760px;margin:0 auto;padding:26px 18px 60px;}
+  h1{font-size:30px;font-weight:800;text-align:center;letter-spacing:2px;}
+  .today{text-align:center;margin-top:12px;}
+  .today b{display:inline-block;background:#f59e0b;color:#0f172a;font-size:19px;font-weight:800;
+           padding:8px 26px;border-radius:99px;}
+  .steps{display:flex;gap:10px;margin:22px 0 8px;}
+  .step{flex:1;background:#1e293b;border-radius:16px;padding:16px 12px;text-align:center;}
+  .step .n{font-size:26px;}
+  .step b{display:block;font-size:16.5px;margin-top:6px;color:#f8fafc;}
+  .step small{color:#94a3b8;font-size:13px;line-height:1.5;display:block;margin-top:4px;}
+  .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 26px;}
+  .big3 a{text-decoration:none;color:#fff;border-radius:18px;padding:22px 8px;text-align:center;
+          font-size:18px;font-weight:800;display:block;}
+  .big3 a small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:6px;}
+  .b1{background:linear-gradient(135deg,#d97706,#f59e0b);}
+  .b2{background:linear-gradient(135deg,#059669,#10b981);}
+  .b3{background:linear-gradient(135deg,#2563eb,#4f46e5);}
+  .map h2{font-size:21px;font-weight:800;margin-bottom:10px;color:#fbbf24;}
+  .map img{width:100%;border-radius:14px;display:block;}
+  details{background:#1e293b;border-radius:16px;margin-top:16px;}
+  summary{padding:16px 18px;font-size:17.5px;font-weight:700;cursor:pointer;color:#f8fafc;list-style:none;}
+  summary::before{content:"▸ ";color:#f59e0b;}
   details[open] summary::before{content:"▾ ";}
-  .cardwrap{padding:0 12px 12px;}
-  .top{position:fixed;right:18px;bottom:18px;background:#fbbf24;color:#0f172a;border:none;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>📚 寒假三科闯关 · 学习资料总入口</h1>
-  <div class="sub">
-    所有学习资料都在这一页：往下滑就是全部 35 张知识卡片（手机/电脑都能看），点标题栏可展开收起。<br>
-    <b style="color:#fbbf24">使用顺序</b>：① 先看「玩法卡」明白规则 → ② 每天按 20 天地图打卡学习 → ③ 学到哪科就看哪科的卡片 → ④ 错题进坑本。
+  .inner{padding:4px 14px 16px;}
+  .inner details{background:#0f172a;margin-top:10px;}
+  .inner summary{font-size:15.5px;padding:12px 14px;}
+  .cardwrap img{width:100%;border-radius:12px;margin-top:10px;display:block;}
+  .vlink{display:block;background:#0f172a;border-radius:12px;padding:13px 16px;margin-top:10px;
+         color:#7dd3fc;text-decoration:none;font-size:15.5px;font-weight:600;}
+  .foot{text-align:center;color:#64748b;font-size:13px;margin-top:34px;}
+</style></head><body>
+  <h1>⚔️ 寒假三科闯关</h1>
+  <div class="today" id="today"></div>
+  <div class="steps">
+    <div class="step"><span class="n">1️⃣</span><b>看任务</b><small>打开打卡器<br>看今天的关卡</small></div>
+    <div class="step"><span class="n">2️⃣</span><b>学 + 练</b><small>看今天的卡片<br>做对应测验题</small></div>
+    <div class="step"><span class="n">3️⃣</span><b>验收</b><small>回打卡器点格子<br>再做每日小测</small></div>
   </div>
-
-  <div class="tools">
-    <a class="tool" href="寒假闯关打卡器.html"><b>⚔️ 寒假闯关打卡器</b><span>每天点格子打卡，自动算积分升段位（学完一关点一下）</span></a>
-    <a class="tool" href="每日小测.html"><b>🎯 每日小测（学完就验）</b><span>题库 119 题每天抽 5 题（含滚动复习），重做换题，全对点亮格子</span></a>
-    <a class="tool" href="测验-数学.html"><b>📝 数学闯关测验（题库 39 题）</b><span>答完即判 + 解析标注对应卡片，错题自动汇总</span></a>
-    <a class="tool" href="测验-物理.html"><b>📝 物理闯关测验（题库 40 题）</b><span>匀变速/传送带/板块临界/实验，全按卡片出题</span></a>
-    <a class="tool" href="测验-化学.html"><b>📝 化学闯关测验（题库 40 题）</b><span>NA 陷阱/拆写四查/氧化还原/实验细节</span></a>
-    
-    
-    <a class="tool" href="https://search.bilibili.com/all?keyword=刘秋龙%20高一数学"><b>📺 B站：刘秋龙数学课</b><span>每日关卡 25 分钟视频环节用</span></a>
-    <a class="tool" href="https://search.bilibili.com/all?keyword=何连伟%20高一物理"><b>📺 B站：何连伟物理课</b><span>物理日视频环节用</span></a>
-    <a class="tool" href="https://search.bilibili.com/all?keyword=一化儿%20高一化学"><b>📺 B站：化学零基础主线课</b><span>化学日视频环节用（一化儿，免费、慢节奏、零基础友好）</span></a>
-    <a class="tool" href="https://search.bilibili.com/all?keyword=李政%20化学"><b>📺 B站：李政化学模型/口诀</b><span>每学完一章来搜一个对应的模型视频当加餐</span></a>
+  <div class="big3">
+    <a class="b1" href="打卡器.html">⚔️ 打卡<small>点格子积分升段位</small></a>
+    <a class="b2" href="每日小测.html">🎯 每日小测<small>学完 5 题验货</small></a>
+    <a class="b3" href="测验-数学.html">📝 测验<small>数学·物理·化学三套</small></a>
   </div>
-
-  <h2>🗺️ 课程资源地图（全网筛过 · 2026-12 更新）</h2>
-  <p class="desc">视频课怎么选：主线只跟一个，其余当定点补漏的工具箱。数学主线一数、化学主线一化儿，都是免费全体系。</p>
-  <details open><summary>展开资源地图 3 张（数学 / 化学 / 动画）</summary><div class="cardwrap">
-    <div class="card"><img src="卡片/玩法/11-资源地图-数学.jpg"></div>
-    <div class="card"><img src="卡片/玩法/12-资源地图-化学.jpg"></div>
-    <div class="card"><img src="卡片/玩法/13-动画-刘秋龙动态数学.jpg"></div>
-  </div></details>
-  <h2>🎯 第一步：玩法卡（10 张 · 先看完这几张再开学）</h2>
-  <p class="desc">规则、20 天地图、每日流程、积分段位、奖励商店——全家一起看，奖励当场谈定。</p>
-  <details open><summary>展开玩法卡（01 封面 / 02 规则 / 03 地图 / 04 流程 / 05 课表 / 06 段位 / 07 商店 / 08 资源 / 09 孩子篇）</summary><div class="cardwrap">
-    <div class="card"><img src="卡片/玩法/01-封面-寒假闯关.jpg"></div>
-    <div class="card"><img src="卡片/玩法/02-玩法总规则.jpg"></div>
-    <div class="card"><img src="卡片/玩法/03-20天地图.jpg"></div>
-    <div class="card"><img src="卡片/玩法/04-每日关卡流程.jpg"></div>
-    <div class="card"><img src="卡片/玩法/05-每周课表.jpg"></div>
-    <div class="card"><img src="卡片/玩法/06-积分与段位.jpg"></div>
-    <div class="card"><img src="卡片/玩法/07-积分商店.jpg"></div>
-    <div class="card"><img src="卡片/玩法/08-资源清单.jpg"></div>
-    <div class="card"><img src="卡片/玩法/09-孩子篇.jpg"></div>
-  </div></details>
-
-  <h2 class="m">🅰️ 数学卡（9 张 · 刘秋龙体系）</h2>
-  <p class="desc">蓝底 = 章节坑点与必会题型；13/14 = 二级结论速杀招；15 = 动态模型思维。每周数学日主关卡配套看。</p>
-  <details open><summary>展开数学卡（01 计划 / 02 一诊二听三练 / 03 集合不等式 / 04 函数 / 05 三角向量 / 06 大题模板 / 13~15 二级结论·动态模型）</summary><div class="cardwrap">
-    <div class="card"><img src="卡片/数学/01-封面-黑马提分计划.jpg"></div>
-    <div class="card"><img src="卡片/数学/02-方法-一诊二听三练.jpg"></div>
-    <div class="card"><img src="卡片/数学/03-数学-集合与不等式.jpg"></div>
-    <div class="card"><img src="卡片/数学/04-数学-函数.jpg"></div>
-    <div class="card"><img src="卡片/数学/05-数学-三角与向量.jpg"></div>
-    <div class="card"><img src="卡片/数学/06-数学-大题模板.jpg"></div>
-    <div class="card"><img src="卡片/数学/13-数学-二级结论上.jpg"></div>
-    <div class="card"><img src="卡片/数学/14-数学-二级结论下.jpg"></div>
-    <div class="card"><img src="卡片/数学/15-数学-动态模型.jpg"></div>
-  </div></details>
-
-  <h2 class="c">🅱️ 化学卡（5 张 · 李政方法版）</h2>
-  <p class="desc">按李政老师的打法重做：题型归模型 + 口诀化 + 错题归因。01 方法总纲先看；02~04 = 必修一三大模型（物质的量公式链 / 离子反应拆写四查 / 氧化还原通式）；05 = 错题归因本（每周用）。化学日主关卡配套看。</p>
-  <details open><summary>展开化学卡（01 李政四句纲领 / 02 物质的量 / 03 离子反应 / 04 氧化还原 / 05 错题归因本）</summary><div class="cardwrap">
-    <div class="card"><img src="卡片/化学/01-方法-李政四句纲领.jpg"></div>
-    <div class="card"><img src="卡片/化学/02-化学-物质的量.jpg"></div>
-    <div class="card"><img src="卡片/化学/03-化学-离子反应.jpg"></div>
-    <div class="card"><img src="卡片/化学/04-化学-氧化还原.jpg"></div>
-    <div class="card"><img src="卡片/化学/05-方法-错题归因本.jpg"></div>
-  </div></details>
-
-  <h2 class="p">🆎 物理卡（15 张 · 何连伟易物理体系）</h2>
-  <p class="desc">04~08 = 五大模型区（匀变速/受力/牛顿/平抛圆周/引力机械能）；09 = 实验题送分规则；10 = 错题按模型归类；13~15 = 动态模型三连（动态受力图解法 / 传送带 / 板块与临界）。</p>
-  <details open><summary>展开物理卡（01 计划 / 02 梯子论 / 03 生活学物理 / 04~08 模型五张 / 09 实验 / 10 错题 / 11 习惯 / 12 家长节奏 / 13~15 动态模型）</summary><div class="cardwrap">
-    <div class="card"><img src="卡片/物理/01-封面-易物理提分计划.jpg"></div>
-    <div class="card"><img src="卡片/物理/02-方法-梯子论.jpg"></div>
-    <div class="card"><img src="卡片/物理/03-方法-生活里学物理.jpg"></div>
-    <div class="card"><img src="卡片/物理/04-物理-匀变速运动.jpg"></div>
-    <div class="card"><img src="卡片/物理/05-物理-力与平衡.jpg"></div>
-    <div class="card"><img src="卡片/物理/06-物理-牛顿定律.jpg"></div>
-    <div class="card"><img src="卡片/物理/07-物理-平抛与圆周.jpg"></div>
-    <div class="card"><img src="卡片/物理/08-物理-引力与机械能.jpg"></div>
-    <div class="card"><img src="卡片/物理/09-物理-实验题.jpg"></div>
-    <div class="card"><img src="卡片/物理/10-方法-错题归类.jpg"></div>
-    <div class="card"><img src="卡片/物理/11-习惯-每日三个一.jpg"></div>
-    <div class="card"><img src="卡片/物理/12-心法-给家长的节奏表.jpg"></div>
-    <div class="card"><img src="卡片/物理/13-物理-动态受力分析.jpg"></div>
-    <div class="card"><img src="卡片/物理/14-物理-传送带模型.jpg"></div>
-    <div class="card"><img src="卡片/物理/15-物理-板块与临界.jpg"></div>
-  </div></details>
-
-  <div class="sub" style="margin-top:30px">
-    💡 平板使用：先把这页看完一遍玩法卡，再每天打开打卡器打卡。添加到主屏幕后离线也能用。
+  <div class="map"><h2>🗺️ 今天学什么？看这张 20 天地图</h2>
+    <img src="卡片/玩法/03-20天地图.jpg">
   </div>
-</div>
-<button class="top" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
-</body>
-</html>
+  <details><summary>📚 全部知识卡片（按需翻，不用全看）</summary><div class="inner"><details><summary>⚔️ 玩法卡（9 张）</summary><div class="cardwrap"><img src="卡片/玩法/01-封面-寒假闯关.jpg"><img src="卡片/玩法/02-玩法总规则.jpg"><img src="卡片/玩法/03-20天地图.jpg"><img src="卡片/玩法/04-每日关卡流程.jpg"><img src="卡片/玩法/05-每周课表.jpg"><img src="卡片/玩法/06-积分与段位.jpg"><img src="卡片/玩法/07-积分商店.jpg"><img src="卡片/玩法/08-资源清单.jpg"><img src="卡片/玩法/09-孩子篇.jpg"></div></details><details><summary>🅰️ 数学卡（刘秋龙体系）（9 张）</summary><div class="cardwrap"><img src="卡片/数学/01-封面-黑马提分计划.jpg"><img src="卡片/数学/02-方法-一诊二听三练.jpg"><img src="卡片/数学/03-数学-集合与不等式.jpg"><img src="卡片/数学/04-数学-函数.jpg"><img src="卡片/数学/05-数学-三角与向量.jpg"><img src="卡片/数学/06-数学-大题模板.jpg"><img src="卡片/数学/13-数学-二级结论上.jpg"><img src="卡片/数学/14-数学-二级结论下.jpg"><img src="卡片/数学/15-数学-动态模型.jpg"></div></details><details><summary>🅱️ 化学卡（李政方法版）（5 张）</summary><div class="cardwrap"><img src="卡片/化学/01-方法-李政四句纲领.jpg"><img src="卡片/化学/02-化学-物质的量.jpg"><img src="卡片/化学/03-化学-离子反应.jpg"><img src="卡片/化学/04-化学-氧化还原.jpg"><img src="卡片/化学/05-方法-错题归因本.jpg"></div></details><details><summary>🆎 物理卡（何连伟易物理）（15 张）</summary><div class="cardwrap"><img src="卡片/物理/01-封面-易物理提分计划.jpg"><img src="卡片/物理/02-方法-梯子论.jpg"><img src="卡片/物理/03-方法-生活里学物理.jpg"><img src="卡片/物理/04-物理-匀变速运动.jpg"><img src="卡片/物理/05-物理-力与平衡.jpg"><img src="卡片/物理/06-物理-牛顿定律.jpg"><img src="卡片/物理/07-物理-平抛与圆周.jpg"><img src="卡片/物理/08-物理-引力与机械能.jpg"><img src="卡片/物理/09-物理-实验题.jpg"><img src="卡片/物理/10-方法-错题归类.jpg"><img src="卡片/物理/11-习惯-每日三个一.jpg"><img src="卡片/物理/12-心法-给家长的节奏表.jpg"><img src="卡片/物理/13-物理-动态受力分析.jpg"><img src="卡片/物理/14-物理-传送带模型.jpg"><img src="卡片/物理/15-物理-板块与临界.jpg"></div></details></div></details>
+  <details><summary>🎬 视频课入口（主线就两个：一数 + 一化儿）</summary><div class="inner"><a class="vlink" href="https://search.bilibili.com/all?keyword=%E4%B8%80%E6%95%B0%20%E9%AB%98%E4%B8%AD%E6%95%B0%E5%AD%A6">▶ 一数 · 数学主线（B站免费全体系）</a><a class="vlink" href="https://search.bilibili.com/all?keyword=%E4%B8%80%E5%8C%96%E5%84%BF">▶ 一化儿 · 化学主线（拯救学渣合集）</a><a class="vlink" href="https://space.bilibili.com/3493124317907687">▶ 北大刘秋龙数学精讲（B站）</a><a class="vlink" href="https://www.douyin.com/user/MS4wLjABAAAA0Xk8wL9PsZ8EkeEeDGAADXbIGg9bwgX8J0LOCXzNC1kD4ovSeW9UVhWUVYVKGYy-">▶ 刘秋龙动态数学动画（抖音官方）</a><a class="vlink" href="https://basic.smartedu.cn/">▶ 国家中小学智慧教育平台（贴教材免费课）</a></div></details>
+  <div class="foot">每天 90 分钟主关卡 + 20 分钟快闪 · 20 天打完 → 开学见段位</div>
+<script>
+(function(){
+  var s=new Date("2027-01-25T00:00:00"), e=new Date("2027-02-13T23:59:59"), n=new Date();
+  var el=document.getElementById("today");
+  if(n<s){el.innerHTML='<b>🔔 1 月 25 日开战，先熟悉规则</b>';}
+  else if(n>e){el.innerHTML='<b>🏁 20 天挑战结束——开学见真章</b>';}
+  else{
+    var d=Math.floor((n-s)/864e5)+1;
+    var zone=d<=5?"地基区":(d<=10?"模型区 I":(d<=15?"模型区 II":"BOSS 决战区"));
+    el.innerHTML='<b>🔥 今天是第 '+d+' 天 · '+zone+'</b>';
+  }
+})();
+</script>
+</body></html>
