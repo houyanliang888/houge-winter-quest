@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化学 · 闯关测验</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0f172a;color:#e2e8f0;padding:20px 14px 50px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-size:22px;color:#fbbf24;margin-bottom:4px;}
+  .sub{color:#94a3b8;font-size:13.5px;margin-bottom:18px;line-height:1.6;}
+  .bar{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;padding:10px 16px;margin-bottom:14px;font-size:14px;}
+  .bar b{color:#fbbf24;}
+  .qcard{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px 18px;margin-bottom:14px;}
+  .qtag{font-size:12px;color:#94a3b8;margin-bottom:8px;}
+  .qtext{font-size:17px;line-height:1.7;margin-bottom:14px;color:#f1f5f9;}
+  .opt{display:block;width:100%;text-align:left;background:#0f172a;border:1.5px solid #334155;color:#e2e8f0;
+       border-radius:12px;padding:12px 14px;font-size:15.5px;margin-bottom:9px;cursor:pointer;line-height:1.55;}
+  .opt:hover{border-color:#64748b;}
+  .opt.right{background:#052e16;border-color:#22c55e;color:#bbf7d0;}
+  .opt.wrong{background:#450a0a;border-color:#dc2626;color:#fecaca;}
+  .opt:disabled{cursor:default;opacity:1;}
+  .exp{display:none;background:#1e293b;border-left:4px solid #fbbf24;border-radius:0 12px 12px 0;
+       padding:12px 14px;font-size:14px;color:#cbd5e1;line-height:1.7;margin-top:4px;}
+  .exp.show{display:block;}
+  .btn{display:inline-block;background:#fbbf24;color:#0f172a;border:none;border-radius:12px;
+       padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px;}
+  .btn.ghost{background:#334155;color:#e2e8f0;}
+  .result{display:none;text-align:center;background:#1e293b;border-radius:18px;padding:30px 20px;margin-bottom:16px;}
+  .result h2{font-size:30px;color:#fbbf24;margin-bottom:8px;}
+  .result p{color:#94a3b8;font-size:14.5px;line-height:1.7;}
+  .wlist{text-align:left;margin-top:16px;}
+  .witem{background:#0f172a;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.7;color:#cbd5e1;}
+  .witem b{color:#fecaca;}
+</style></head><body>
+<div class="wrap">
+  <h1>⚔️ 化学 · 闯关测验</h1>
+  <div class="sub">20 道题全部对着化学卡出：物质的量与 NA 陷阱 5 题、离子反应 5 题、氧化还原 4 题、实验与细节 4 题、电解质 2 题。<br>答对 +5 分的节奏：做错不扣分，看解析、回卡片、再重练。</div>
+  <div class="result" id="result">
+    <h2 id="rtitle"></h2>
+    <p id="rscore"></p>
+    <p id="rbest"></p>
+    <div class="wlist" id="wlist"></div>
+    <button class="btn" onclick="start()">再来一轮（换序重练）</button>
+  </div>
+  <div id="quiz">
+    <div class="bar"><span>第 <b id="cur">1</b> / 20 题</span><span>答对 <b id="okc">0</b> · 答错 <b id="ngc">0</b></span></div>
+    <div class="qcard">
+      <div class="qtag" id="qtag"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="exp" id="exp"></div>
+      <button class="btn" id="nextbtn" style="display:none" onclick="next()">下一题 →</button>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = [{"tag": "化学 · 物质的量（卡片02）", "q": "18g 水的物质的量及所含分子数是", "o": ["1 mol，约 6.02×10²³ 个", "1 mol，约 1.2×10²⁴ 个", "18 mol，6.02×10²³ 个", "2 mol，1.2×10²⁴ 个"], "a": 0, "exp": "n=m/M=18/18=1 mol；分子数=N=n×N_A=1×6.02×10²³。公式链上走两步：克→摩→个数。"}, {"tag": "化学 · 物质的量（卡片02）", "q": "标准状况下 11.2L CO₂ 的质量是", "o": ["22g", "44g", "11g", "22.4g"], "a": 0, "exp": "n=V/Vm=11.2/22.4=0.5 mol → m=nM=0.5×44=22g。标况+气体两个条件齐了才能用 22.4。"}, {"tag": "化学 · 物质的量（卡片02 坑1）", "q": "常温常压下 22.4L 气体的物质的量", "o": ["小于 1 mol", "等于 1 mol", "大于 1 mol", "等于 0.5 mol"], "a": 0, "exp": "22.4L/mol 只在标况（0℃、101kPa）成立。常温下 1 mol 气体体积大于 22.4L → 22.4L 对应小于 1 mol。"}, {"tag": "化学 · 物质的量（卡片02 坑2）", "q": "下列说法正确的是", "o": ["标准状况下 22.4L H₂O 是 1 mol", "1 mol 金属钠约 22.4L", "标况下 22.4L 氧气含 6.02×10²³ 个分子", "22.4L 任何气体都是 1 mol"], "a": 2, "exp": "标况水是液体（不能用 22.4）；金属没有气态；22.4L 必须带「标况+气体」两个条件——C 两个条件都齐，正确。"}, {"tag": "化学 · 物质的量（卡片02）", "q": "58.5g NaCl 溶解配成 1L 溶液，物质的量浓度是", "o": ["1 mol/L", "0.1 mol/L", "58.5 mol/L", "2 mol/L"], "a": 0, "exp": "n=58.5/58.5=1 mol → c=n/V=1/1=1 mol/L。注意 V 是溶液体积不是水的体积。"}, {"tag": "化学 · 细节（卡片05 归因）", "q": "配制 100mL 1mol/L 的 NaCl 溶液，必须用到的仪器是", "o": ["100mL 容量瓶", "100mL 量筒", "烧杯和玻璃棒就够", "锥形瓶"], "a": 0, "exp": "配精确浓度必须用容量瓶定容，规格要与所需体积一致。这类题错一次记黄坑：审题漏「精确配制」。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "下列属于电解质的是", "o": ["NaCl", "铜", "CO₂", "蔗糖"], "a": 0, "exp": "电解质=化合物且自身能电离：NaCl ✓；铜是单质（电解质必须是化合物）；CO₂ 溶液导电但电离的是碳酸，CO₂ 本身是非电解质。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "稀硫酸与 NaOH 溶液反应的离子方程式是", "o": ["H⁺+OH⁻=H₂O", "H₂SO₄+2OH⁻=2H₂O+SO₄²⁻", "2H⁺+2OH⁻=2H₂O", "H⁺+OH⁻=HOH"], "a": 0, "exp": "强酸强碱都拆，约分后就是 H⁺+OH⁻=H₂O。拆完记得约分——D 选项的 HOH 是故意写错。"}, {"tag": "化学 · 离子反应（卡片03 坑）", "q": "醋酸与 NaOH 溶液反应，正确的离子方程式是", "o": ["CH₃COOH+OH⁻=CH₃COO⁻+H₂O", "H⁺+OH⁻=H₂O", "CH₃COOH+NaOH=CH₃COONa+H₂O", "CH₃COO⁻+H⁺=CH₃COOH"], "a": 0, "exp": "醋酸是弱酸不能拆！写化学式。把弱酸拆成 H⁺ 是离子方程式第一大坑。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "碳酸钙与稀盐酸反应，正确的离子方程式是", "o": ["CaCO₃+2H⁺=Ca²⁺+H₂O+CO₂↑", "CO₃²⁻+2H⁺=H₂O+CO₂↑", "CaCO₃+2H⁺=Ca²⁺+H₂CO₃", "Ca²⁺+CO₃²⁻=CaCO₃↓"], "a": 0, "exp": "CaCO₃ 是沉淀不能拆！B 错在把沉淀拆了。沉淀、气体、弱电解质三大不拆对象要背死。"}, {"tag": "化学 · 离子共存（卡片03）", "q": "酸性溶液中能大量共存的离子组是", "o": ["Cl⁻、Na⁺", "CO₃²⁻、Na⁺", "OH⁻、K⁺", "HCO₃⁻、K⁺"], "a": 0, "exp": "题干「酸性」=隐含大量 H⁺：CO₃²⁻、HCO₃⁻、OH⁻ 都会反应。隐含条件排查法：先扫颜色再扫酸碱性。"}, {"tag": "化学 · 离子共存（卡片03）", "q": "无色透明溶液中不能大量存在的离子是", "o": ["Cu²⁺", "Na⁺", "Cl⁻", "K⁺"], "a": 0, "exp": "「无色」排除有色离子：Cu²⁺ 蓝、Fe³⁺ 黄、MnO₄⁻ 紫。另外记住透明≠无色。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "还原剂在反应中的特征是", "o": ["化合价升高，失电子", "化合价降低，得电子", "化合价不变", "被还原"], "a": 0, "exp": "升失氧：升高→失电子→被氧化→是还原剂。口诀四连背熟，这类题就是送分。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "MnO₄⁻ 作氧化剂被还原，通常得到的还原产物是", "o": ["Mn²⁺", "MnO₂", "Mn", "Mn₃O₄"], "a": 0, "exp": "酸性条件下高锰酸根一般降到 +2 价 Mn²⁺（溶液近无色）。常见氧化剂及其还原产物要记名单。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "铁在氯气中燃烧的产物是", "o": ["FeCl₃", "FeCl₂", "Fe₃O₄", "FeS"], "a": 0, "exp": "Cl₂ 氧化性强，把铁直接氧化到 +3 → FeCl₃。「变价金属遇强氧化剂取高价」。"}, {"tag": "化学 · 氧化还原（卡片04 坑）", "q": "H₂S 与 SO₂ 反应生成 S 和水，SO₂ 中 +4 价的硫", "o": ["被还原，化合价降低", "被氧化，化合价升高", "价态不变", "先升后降"], "a": 0, "exp": "-2 价与 +4 价归中到 0 价，价态只靠拢不交叉。SO₂ 在这反应里是氧化剂。"}, {"tag": "化学 · 细节（卡片04 坑）", "q": "把过量 CO₂ 通入 NaOH 溶液中，主要产物是", "o": ["NaHCO₃", "Na₂CO₃", "Na₂O", "不反应"], "a": 0, "exp": "「过量」两个字一出现就要警惕：CO₂ 过量 → 生成酸式盐 NaHCO₃；少量 → Na₂CO₃。量的关系是化学题常见突变点。"}, {"tag": "化学 · 实验（卡片05 归因）", "q": "下列仪器用途正确的是", "o": ["灼烧固体用坩埚", "加热液体用坩埚", "蒸发溶液用烧杯", "量取液体用容量瓶"], "a": 0, "exp": "坩埚灼烧固体、蒸发皿蒸发、试管/烧杯加热液体、容量瓶只用于定容不加热不溶解。仪器用途错一次进黄坑。"}, {"tag": "化学 · 细节（卡片05 归因）", "q": "下列化学用语书写完全正确的是", "o": ["坩埚、酯化、萃取、褪色", "钳锅、脂化、翠取、退色", "钳锅、酯化、萃取、褪色", "坩埚、脂化、萃取、退色"], "a": 0, "exp": "错别字黑名单：坩埚（不是钳锅）、酯化（不是脂化）、萃取（不是翠取）、褪色（不是退色）。大题写错字照样扣分。"}, {"tag": "化学 · NA 陷阱（卡片02）", "q": "用 N_A 表示阿伏加德罗常数，下列说法正确的是", "o": ["标况下 22.4L H₂ 含 N_A 个分子", "1 mol H₂O 含 N_A 个氢原子", "1 mol/L NaCl 溶液含 N_A 个 Na⁺", "46g NO₂ 含 N_A 个 NO₂ 分子"], "a": 0, "exp": "B 错：1 mol 水含 2N_A 个氢原子；C 错：没给体积；D 错：NO₂ 会部分聚合成 N₂O₄，分子数小于 N_A。NA 陷阱三连：状态、体积、聚合。"}];
+const KEY = "chem_quiz_v1";
+let order = [], idx = 0, ok = 0, ng = 0, wrong = [];
+
+function start(){
+  order = DATA.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  idx = 0; ok = 0; ng = 0; wrong = [];
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  show();
+}
+function show(){
+  const q = DATA[order[idx]];
+  document.getElementById("cur").textContent = idx + 1;
+  document.getElementById("okc").textContent = ok;
+  document.getElementById("ngc").textContent = ng;
+  document.getElementById("qtag").textContent = q.tag;
+  document.getElementById("qtext").textContent = q.q;
+  document.getElementById("exp").classList.remove("show");
+  document.getElementById("nextbtn").style.display = "none";
+  const host = document.getElementById("opts");
+  host.innerHTML = "";
+  q.o.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = "ABCD"[i] + ". " + t;
+    b.onclick = () => answer(i, b);
+    host.appendChild(b);
+  });
+}
+function answer(i, btn){
+  const q = DATA[order[idx]];
+  const all = document.querySelectorAll("#opts .opt");
+  all.forEach(b => b.disabled = true);
+  if (i === q.a) { btn.classList.add("right"); ok++; }
+  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); }
+  const e = document.getElementById("exp");
+  e.textContent = "💡 " + q.exp;
+  e.classList.add("show");
+  document.getElementById("okc").textContent = ok;
+  document.getElementById("ngc").textContent = ng;
+  document.getElementById("nextbtn").style.display = "inline-block";
+  document.getElementById("nextbtn").textContent = (idx === order.length - 1) ? "看成绩 🏆" : "下一题 →";
+}
+function next(){
+  idx++;
+  if (idx < order.length) { show(); return; }
+  document.getElementById("quiz").style.display = "none";
+  const r = document.getElementById("result");
+  const score = ok * 5;
+  const best = Math.max(score, Number(localStorage.getItem(KEY) || 0));
+  localStorage.setItem(KEY, best);
+  document.getElementById("rtitle").textContent =
+    score >= 80 ? "🏆 传说勇者！" : score >= 60 ? "🥇 黄金骑士！" : score >= 40 ? "🥈 白银斗士" : "🥉 继续刷坑";
+  document.getElementById("rscore").textContent = "答对 " + ok + " / 20 题，测验得分 " + score + " 分";
+  document.getElementById("rbest").textContent = "本机最高分：" + best + " 分（对应卡片多看几遍，再来一轮）";
+  const wl = document.getElementById("wlist");
+  wl.innerHTML = wrong.length ? "<p style='color:#fecaca;font-weight:700;margin-bottom:8px'>错题回顾（这就是你的坑本新条目）：</p>" : "<p style='color:#bbf7d0'>全对！这关通关，坑本不用加条目 🎉</p>";
+  wrong.forEach(q => {
+    const d = document.createElement("div");
+    d.className = "witem";
+    d.innerHTML = "<b>" + q.tag + "</b> " + q.q + "<br>✅ 正确答案：" + "ABCD"[q.a] + ". " + q.o[q.a] + "<br>💡 " + q.exp;
+    wl.appendChild(d);
+  });
+  r.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+start();
+</script>
+</body></html>

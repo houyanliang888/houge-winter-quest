@@ -1,0 +1,39 @@
+平板安装版（PWA）部署与安装说明
+=====================================
+
+【这个文件夹是什么】
+一个可以直接传到 GitHub Pages 的完整离线应用包（约 4.7MB）：
+- index.html            学习资料总入口（39 张知识卡片）
+- 寒假闯关打卡器.html    20 天打卡器（进度存在平板本机）
+- 卡片/玩法·数学·化学·物理   45 张卡片图（已压成 800px JPG）
+- manifest.webmanifest / sw.js / icons   PWA 必需件
+
+【第一步：传到 GitHub Pages（一次性，约 10 分钟）】
+1. 浏览器登录 github.com → 右上角 + → New repository
+2. 仓库名建议：winter-quest   选 Public（免费账号 Pages 必须公开）→ Create
+3. 仓库页面点 "uploading an existing file"（或 Add file → Upload files）
+4. 把本文件夹里的【全部文件和文件夹】拖进去（注意：是包里的内容，不是包文件夹本身）→ Commit
+5. 仓库 Settings → Pages → Source 选 main / (root) → Save
+6. 等 1~2 分钟，浏览器打开 https://你的用户名.github.io/winter-quest/
+   能看到入口页就部署成功了
+
+也可以不自己传：把平板PWA包这个文件夹告诉侯哥的 AI 助手，帮忙推上去。
+
+【第二步：iPad 安装】
+1. Safari 打开 https://你的用户名.github.io/winter-quest/
+2. 点共享按钮（方框加箭头）→ 添加到主屏幕 → 添加
+3. 桌面出现"三科闯关"图标，全屏打开，离线可用
+
+【安卓平板安装】
+1. Chrome 打开同一个网址
+2. 右上角菜单 → 安装应用（或"添加到主屏幕"）
+3. 桌面出现图标，离线可用
+
+【离线说明】
+第一次联网打开后，翻到哪张卡就会缓存哪张；想一次缓存全部，
+联网时把四个分区都展开滑到底即可。之后断网照样看、照样打卡。
+
+【注意】
+- 打卡进度存在平板浏览器里：别清浏览器数据，别换浏览器打开
+- GitHub Pages 免费版仓库必须公开（内容只有学习卡片，无隐私）
+- 想改成私密托管可换 Netlify Drop（拖文件夹即发，也免费）

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日小测 · 20 天检验</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0f172a;color:#e2e8f0;padding:20px 14px 50px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-size:22px;color:#fbbf24;margin-bottom:4px;}
+  .sub{color:#94a3b8;font-size:13.5px;margin-bottom:18px;line-height:1.6;}
+  .daygrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;}
+  .day{background:#1e293b;border:1.5px solid #334155;border-radius:12px;padding:11px 13px;font-size:13.5px;
+       color:#e2e8f0;cursor:pointer;line-height:1.5;text-align:left;}
+  .day:hover{border-color:#fbbf24;}
+  .day.done{border-color:#22c55e;}
+  .day.done::after{content:" ✅";}
+  .day.boss{border-left:4px solid #dc2626;}
+  .bar{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;
+       padding:10px 16px;margin-bottom:14px;font-size:14px;}
+  .bar b{color:#fbbf24;}
+  .qcard{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px 18px;margin-bottom:14px;}
+  .qtag{font-size:12px;color:#94a3b8;margin-bottom:8px;}
+  .qtext{font-size:17px;line-height:1.7;margin-bottom:14px;color:#f1f5f9;}
+  .opt{display:block;width:100%;text-align:left;background:#0f172a;border:1.5px solid #334155;color:#e2e8f0;
+       border-radius:12px;padding:12px 14px;font-size:15.5px;margin-bottom:9px;cursor:pointer;line-height:1.55;}
+  .opt:hover{border-color:#64748b;}
+  .opt.right{background:#052e16;border-color:#22c55e;color:#bbf7d0;}
+  .opt.wrong{background:#450a0a;border-color:#dc2626;color:#fecaca;}
+  .opt:disabled{cursor:default;opacity:1;}
+  .exp{display:none;background:#1e293b;border-left:4px solid #fbbf24;border-radius:0 12px 12px 0;
+       padding:12px 14px;font-size:14px;color:#cbd5e1;line-height:1.7;margin-top:4px;}
+  .exp.show{display:block;}
+  .btn{display:inline-block;background:#fbbf24;color:#0f172a;border:none;border-radius:12px;
+       padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px;}
+  .result{display:none;text-align:center;background:#1e293b;border-radius:18px;padding:26px 20px;margin-bottom:16px;}
+  .result h2{font-size:26px;color:#fbbf24;margin-bottom:8px;}
+  .result p{color:#94a3b8;font-size:14.5px;line-height:1.7;}
+  .witem{background:#0f172a;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.7;color:#cbd5e1;text-align:left;}
+  .witem b{color:#fecaca;}
+</style></head><body>
+<div class="wrap">
+  <h1>🎯 每日小测 · 学完就验</h1>
+  <div class="sub">每天学完关卡，点当天的格子做 <b>5 道小题</b>（当天内容 + 前几天的滚动复习）。👑 BOSS 日做 <b>8 题综合</b>。<br>全对才算当天通关，错了的题解析会告诉你回看哪张卡。</div>
+  <div id="picker">
+    <div class="daygrid" id="daygrid"></div>
+    <button class="btn" onclick="resetAll()">清空通关记录</button>
+  </div>
+  <div id="quiz" style="display:none">
+    <div class="bar"><span id="dlabel"></span><span>第 <b id="cur">1</b>/<b id="tot"></b> 题 · 对 <b id="okc">0</b> 错 <b id="ngc">0</b></span></div>
+    <div class="qcard">
+      <div class="qtag" id="qtag"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="exp" id="exp"></div>
+      <button class="btn" id="nextbtn" style="display:none" onclick="next()">下一题 →</button>
+    </div>
+    <button class="btn ghost" onclick="backToPicker()">← 返回选日</button>
+  </div>
+  <div class="result" id="result">
+    <h2 id="rtitle"></h2>
+    <p id="rscore"></p>
+    <div id="wlist" style="text-align:left"></div>
+    <button class="btn" onclick="backToPicker()">返回选日</button>
+  </div>
+</div>
+<script>
+const BANK = [{"tag": "数学 · 集合（卡片03）", "q": "A={1,2,3}，B={2,3,4}，则 A∩B=", "o": ["{2,3}", "{1,2,3,4}", "{1,4}", "∅"], "a": 0, "exp": "交集取公共元素 {2,3}；并集才是 {1,2,3,4}。先看清问的是交还是并。"}, {"tag": "数学 · 集合（卡片03 坑1）", "q": "A={x|x²=4}，B={x|ax=2}，若 B⊆A，则 a 的取值集合是", "o": ["{1,-1}", "{0,1,-1}", "{0}", "{2,-2}"], "a": 1, "exp": "B⊆A 要先讨论 B=∅（即 a=0）也成立！再加 2/a=±2 → a=±1。空集坑一出现就是这题。"}, {"tag": "数学 · 不等式（卡片03）", "q": "不等式 x²-5x+6<0 的解集是", "o": ["(2,3)", "(-∞,2)∪(3,+∞)", "(−2,−3)", "[2,3]"], "a": 0, "exp": "(x-2)(x-3)<0，小于取中间：(2,3)。注意开区间端点不取。"}, {"tag": "数学 · 不等式（卡片03）", "q": "x>0 时，x + 4/x 的最小值是", "o": ["4", "2", "8", "不存在"], "a": 0, "exp": "基本不等式 x+4/x≥2√4=4，当 x=2 取等。一正二定三相等，三个条件缺一不可。"}, {"tag": "数学 · 不等式（卡片03 坑3）", "q": "不等式 (x-1)/(x+2) > 0 的解集是", "o": ["x<-2 或 x>1", "-2<x<1", "x>1", "x>-2"], "a": 0, "exp": "分式不等式不能直接去分母（分母正负未知），先移项转化：分子分母同号 → x<-2 或 x>1。"}, {"tag": "数学 · 函数（卡片04）", "q": "f(x)=√(x-1) + 1/(x-2) 的定义域是", "o": ["x≥1 且 x≠2", "x≥1", "x>1", "x≠2"], "a": 0, "exp": "根号内 x-1≥0 且分母 x-2≠0，两个条件同时满足。定义域优先，这是函数题第一动作。"}, {"tag": "数学 · 函数（卡片04）", "q": "f(x)=x²+2x-3 的单调递增区间是", "o": ["[-1,+∞)", "(-∞,-1]", "[-3,+∞)", "R"], "a": 0, "exp": "对称轴 x=-1，开口向上，对称轴右侧递增。二次函数单调性先找对称轴。"}, {"tag": "数学 · 函数（卡片04）", "q": "f(x)=x³+x 的奇偶性是", "o": ["奇函数", "偶函数", "非奇非偶", "既是奇又是偶"], "a": 0, "exp": "f(-x)=(-x)³+(-x)=-f(x)，是奇函数。判断奇偶第一步永远是先查定义域是否对称。"}, {"tag": "数学 · 二级结论（卡片13）", "q": "已知 2ᵃ=3ᵇ=6，则 1/a + 1/b =", "o": ["1", "6", "2", "1/6"], "a": 0, "exp": "同底化：a=log₂6，b=log₃6，1/a+1/b=log₆2+log₆3=log₆6=1。这类条件代数字进去验证最快。"}, {"tag": "数学 · 函数（卡片04）", "q": "log₂8 + log₃9 =", "o": ["5", "4", "3", "6"], "a": 0, "exp": "log₂8=3（2³=8），log₃9=2（3²=9），3+2=5。指数对数互化是基本功，必须秒答。"}, {"tag": "数学 · 二级结论（卡片13）", "q": "f(x)=log₂(x²-3x+2) 的递增区间是", "o": ["(2,+∞)", "(-∞,1)", "(1,+∞)", "(-∞,-1)"], "a": 0, "exp": "复合函数同增异减：外层 log₂ 递增，所以求内层 u=x²-3x+2 的递增且 u>0 的部分 → x>2。别忘了定义域！"}, {"tag": "数学 · 动态模型（卡片15）", "q": "f(x)=x²-2ax+3 在 [1,2] 上的最小值，当 a=1.5 时等于", "o": ["0.75", "3", "2", "1"], "a": 0, "exp": "轴动区间定：对称轴 x=a=1.5 落在区间 [1,2] 内 → 最小值=f(1.5)=3-a²=3-2.25=0.75。轴在区间内取顶点。"}, {"tag": "数学 · 三角（卡片05）", "q": "sin30° + cos60° =", "o": ["1", "0.5", "√3/2", "2"], "a": 0, "exp": "sin30°=1/2，cos60°=1/2，和为 1。特殊角三角函数值要背到条件反射。"}, {"tag": "数学 · 三角（卡片05）", "q": "sin(π-α) 等于", "o": ["sinα", "-sinα", "cosα", "-cosα"], "a": 0, "exp": "π 是偶数倍（k=1 整数倍 π）→ 函数名不变；把 α 当锐角看，sin(π-α) 在第二象限为正 → sinα。"}, {"tag": "数学 · 三角（卡片05 坑）", "q": "sin(3π/2 - α) 等于", "o": ["-cosα", "cosα", "sinα", "-sinα"], "a": 0, "exp": "奇变偶不变，符号看象限：3π/2 是奇数倍 π/2 → sin 变 cos；α 当锐角，3π/2-α 在第三象限正弦为负 → -cosα。"}, {"tag": "数学 · 二级结论（卡片14）", "q": "f(x)=sin(ωx)（ω>0）在 (0, π/3) 上单调递增，则 ω 的取值范围是", "o": ["0<ω≤3/2", "0<ω≤3", "0<ω≤2", "ω≤π"], "a": 0, "exp": "区间长度法：单调增区间长度 T/2=π/ω ≥ 区间长 π/3 → ω≤3/2。看到单调区间就比对半周期长度。"}, {"tag": "数学 · 向量（卡片05）", "q": "a=(1,2)，b=(3,m) 共线，则 m=", "o": ["6", "3", "1.5", "-6"], "a": 0, "exp": "共线条件 x₁y₂-x₂y₁=0 → 1·m-2·3=0 → m=6。坐标共线就一个式子，写熟。"}, {"tag": "数学 · 向量（卡片05）", "q": "|a|=2，|b|=3，夹角 60°，则 a·b=", "o": ["3", "6", "2√3", "1.5"], "a": 0, "exp": "a·b=|a||b|cosθ=2×3×0.5=3。数量积公式代进去，注意 cos60°=1/2。"}, {"tag": "数学 · 二级结论（卡片13 坑）", "q": "把 y=sin2x 的图象向左平移 π/6 个单位，得到的解析式是", "o": ["y=sin(2x+π/3)", "y=sin(2x+π/6)", "y=sin(2x-π/3)", "y=sin(x+π/6)"], "a": 0, "exp": "先提系数再平移：左移 π/6 是给 x 加 → sin2(x+π/6)=sin(2x+π/3)。最经典的平移坑：π/6 要乘回系数 2。"}, {"tag": "数学 · 动态模型（卡片15）", "q": "f(x)=|x²-4|-k 有 4 个不同的零点，则 k 的取值范围是", "o": ["0<k<4", "k>4", "k<0", "0<k<2"], "a": 0, "exp": "动态零点扫线法：画 y=|x²-4| 的 W 形图，y=k 是水平扫线——扫线在 (0,4) 之间与图象交 4 个点。"}, {"tag": "物理 · 匀变速（卡片04）", "q": "纸带上相邻相等时间 T=0.1s 的位移差 Δx=2cm，加速度 a=", "o": ["2 m/s²", "0.2 m/s²", "20 m/s²", "4 m/s²"], "a": 0, "exp": "Δx=aT² → a=Δx/T²=0.02/0.01=2 m/s²。注意先把 2cm 换算成 0.02m，单位坑。"}, {"tag": "物理 · 匀变速（卡片04）", "q": "初速度 6 m/s、加速度 2 m/s² 的匀加速运动，3s 内位移是", "o": ["27 m", "18 m", "21 m", "36 m"], "a": 0, "exp": "s=v₀t+½at²=6×3+½×2×9=18+9=27 m。两个位移公式选最顺手的。"}, {"tag": "物理 · 匀变速（卡片04 坑）", "q": "汽车以 20 m/s 行驶，刹车加速度 5 m/s²，刹车后 5s 内的位移是", "o": ["40 m", "50 m", "37.5 m", "45 m"], "a": 0, "exp": "先算停止时间 t=v₀/a=4s<5s！所以位移只算 4 秒：s=v₀²/2a=400/10=40 m。「刹车先算停止时间」是必考坑。"}, {"tag": "物理 · 匀变速（卡片04）", "q": "v-t 图象中，图线与时间轴围成的面积表示", "o": ["位移", "加速度", "平均速度", "路程的变化率"], "a": 0, "exp": "v-t 图：面积=位移，斜率=加速度。这两句话是运动图象题的全部钥匙。"}, {"tag": "物理 · 牛顿定律（卡片06）", "q": "水平地面上 10kg 物体受 50N 水平拉力，摩擦力 20N，加速度是", "o": ["3 m/s²", "5 m/s²", "2 m/s²", "0.3 m/s²"], "a": 0, "exp": "F-f=ma → 50-20=10a → a=3 m/s²。牛顿第二定律永远是合力除质量，先把合力算出来。"}, {"tag": "物理 · 牛顿定律（卡片06）", "q": "物体随水平匀速运动的传送带一起匀速前进，它受到的摩擦力是", "o": ["零", "向前的滑动摩擦力", "向前的静摩擦力", "向后的静摩擦力"], "a": 0, "exp": "匀速=合力为零。若真有摩擦力就没有力去平衡它。匀速≠一定有摩擦，整体法先看合力。"}, {"tag": "物理 · 牛顿定律（卡片06）", "q": "电梯以加速度 a 向上加速，人对地板的压力", "o": ["大于重力（超重）", "等于重力", "小于重力（失重）", "为零"], "a": 0, "exp": "向上加速：N-mg=ma → N=m(g+a)>mg，超重。加速度方向向上=超重，向下=失重，与速度方向无关。"}, {"tag": "物理 · 传送带（卡片14）", "q": "把初速为零的物体轻放到匀速运转的水平传送带上，物体的运动是", "o": ["先加速到共速再匀速", "一直加速", "一直匀速", "先减速再匀速"], "a": 0, "exp": "共速前受向前的滑动摩擦力做加速，共速后两者无相对运动趋势 → 匀速。共速是转折点。"}, {"tag": "物理 · 传送带（卡片14）", "q": "上题中共速之后，物体受到的摩擦力是", "o": ["零", "滑动摩擦力 μmg", "静摩擦力 μmgcosθ", "无法确定"], "a": 0, "exp": "水平带匀速 → 合力必须为零 → 摩擦力为零。共速后摩擦力方向可能突变甚至为零，这是传送带题最大的坑。"}, {"tag": "物理 · 平抛（卡片07）", "q": "决定平抛运动落地时间的物理量是", "o": ["下落高度", "初速度", "质量", "初速度和高度"], "a": 0, "exp": "h=½gt² → t=√(2h/g)，只跟高度有关。水平方向匀速、竖直方向自由落体，两个方向互不干扰。"}, {"tag": "物理 · 平抛（卡片07）", "q": "平抛物体落地时速度与水平方向夹角 θ、位移与水平方向夹角 φ，则", "o": ["tanθ=2tanφ", "tanθ=tanφ", "tanθ=½tanφ", "tanθ=gtanφ"], "a": 0, "exp": "tanθ=gt/v₀，tanφ=gt/2v₀ → tanθ=2tanφ。这个二级结论选择题直接秒杀。"}, {"tag": "物理 · 圆周（卡片07）", "q": "线速度大小不变，圆周半径增大为 2 倍，向心力变为", "o": ["原来的 1/2", "原来的 2 倍", "原来的 1/4", "不变"], "a": 0, "exp": "F=mv²/r，v 不变 F 与 r 成反比 → r 翻倍 F 减半。看清「谁不变」再选公式变形。"}, {"tag": "物理 · 临界（卡片15）", "q": "绳模型竖直圆周运动，最高点的最小速度是", "o": ["√(gR)", "0", "√(2gR)", "2√(gR)"], "a": 0, "exp": "绳只能拉不能撑：最高点重力全部充当向心力 mg=mv²/R → v=√(gR)。杆模型才是 0。"}, {"tag": "物理 · 引力（卡片08）", "q": "卫星轨道半径 r 越大，环绕速度", "o": ["越小", "越大", "不变", "先大后小"], "a": 0, "exp": "v=√(GM/r)，r 越大 v 越小。「高轨低速大周期」六个字记住。"}, {"tag": "物理 · 引力（卡片08）", "q": "地面附近 GM=gR²（黄金代换），由此得近地卫星的环绕速度是", "o": ["√(gR)", "gR", "√(2gR)", "gR²"], "a": 0, "exp": "v=√(GM/R)=√(gR²/R)=√(gR)。黄金代换就是在没有 G、M 数据时把 g 用起来。"}, {"tag": "物理 · 机械能（卡片08）", "q": "质量 m 的物体自由下落 h 高度，此时它的动能是", "o": ["mgh", "½mgh", "mgh/4", "0"], "a": 0, "exp": "自由落体只有重力做功，机械能守恒：减少的势能 mgh 全部变成动能。"}, {"tag": "物理 · 机械能（卡片08）", "q": "汽车发动机功率恒为 P，速度为 v 时的牵引力是", "o": ["P/v", "Pv", "P/v²", "v/P"], "a": 0, "exp": "P=Fv → F=P/v。功率恒定则速度越大牵引力越小，这就是汽车高速上坡没劲的原因。"}, {"tag": "物理 · 实验（卡片09）", "q": "10 分度游标卡尺的精确度是", "o": ["0.1mm", "0.02mm", "0.05mm", "1mm"], "a": 0, "exp": "精确度=主尺最小分度/游标格数=1mm/10=0.1mm。20 分度 0.05、50 分度 0.02，别混。"}, {"tag": "物理 · 实验（卡片09）", "q": "打点计时器用 50Hz 交流电，每 5 个间隔取一个计数点，相邻计数点时间间隔是", "o": ["0.1s", "0.02s", "0.5s", "0.01s"], "a": 0, "exp": "50Hz → 每 0.02s 打一个点；每 5 个间隔 → 0.02×5=0.1s。先数间隔数再乘周期。"}, {"tag": "物理 · 动态受力（卡片13）", "q": "用绳 OA、OB 悬挂重物，OA 方向不变，保持 O 点位置不动、把 OB 缓慢转到水平方向，此过程中 OA 绳的拉力", "o": ["一直增大", "一直减小", "先减后增", "不变"], "a": 0, "exp": "图解法：重力大小方向都不变，画封闭三角形，OB 转动时 OA 对应边越来越长 → OA 拉力增大。动态受力题画图 10 秒出答案。"}, {"tag": "化学 · 物质的量（卡片02）", "q": "18g 水的物质的量及所含分子数是", "o": ["1 mol，约 6.02×10²³ 个", "1 mol，约 1.2×10²⁴ 个", "18 mol，6.02×10²³ 个", "2 mol，1.2×10²⁴ 个"], "a": 0, "exp": "n=m/M=18/18=1 mol；分子数=N=n×N_A=1×6.02×10²³。公式链上走两步：克→摩→个数。"}, {"tag": "化学 · 物质的量（卡片02）", "q": "标准状况下 11.2L CO₂ 的质量是", "o": ["22g", "44g", "11g", "22.4g"], "a": 0, "exp": "n=V/Vm=11.2/22.4=0.5 mol → m=nM=0.5×44=22g。标况+气体两个条件齐了才能用 22.4。"}, {"tag": "化学 · 物质的量（卡片02 坑1）", "q": "常温常压下 22.4L 气体的物质的量", "o": ["小于 1 mol", "等于 1 mol", "大于 1 mol", "等于 0.5 mol"], "a": 0, "exp": "22.4L/mol 只在标况（0℃、101kPa）成立。常温下 1 mol 气体体积大于 22.4L → 22.4L 对应小于 1 mol。"}, {"tag": "化学 · 物质的量（卡片02 坑2）", "q": "下列说法正确的是", "o": ["标准状况下 22.4L H₂O 是 1 mol", "1 mol 金属钠约 22.4L", "标况下 22.4L 氧气含 6.02×10²³ 个分子", "22.4L 任何气体都是 1 mol"], "a": 2, "exp": "标况水是液体（不能用 22.4）；金属没有气态；22.4L 必须带「标况+气体」两个条件——C 两个条件都齐，正确。"}, {"tag": "化学 · 物质的量（卡片02）", "q": "58.5g NaCl 溶解配成 1L 溶液，物质的量浓度是", "o": ["1 mol/L", "0.1 mol/L", "58.5 mol/L", "2 mol/L"], "a": 0, "exp": "n=58.5/58.5=1 mol → c=n/V=1/1=1 mol/L。注意 V 是溶液体积不是水的体积。"}, {"tag": "化学 · 细节（卡片05 归因）", "q": "配制 100mL 1mol/L 的 NaCl 溶液，必须用到的仪器是", "o": ["100mL 容量瓶", "100mL 量筒", "烧杯和玻璃棒就够", "锥形瓶"], "a": 0, "exp": "配精确浓度必须用容量瓶定容，规格要与所需体积一致。这类题错一次记黄坑：审题漏「精确配制」。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "下列属于电解质的是", "o": ["NaCl", "铜", "CO₂", "蔗糖"], "a": 0, "exp": "电解质=化合物且自身能电离：NaCl ✓；铜是单质（电解质必须是化合物）；CO₂ 溶液导电但电离的是碳酸，CO₂ 本身是非电解质。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "稀硫酸与 NaOH 溶液反应的离子方程式是", "o": ["H⁺+OH⁻=H₂O", "H₂SO₄+2OH⁻=2H₂O+SO₄²⁻", "2H⁺+2OH⁻=2H₂O", "H⁺+OH⁻=HOH"], "a": 0, "exp": "强酸强碱都拆，约分后就是 H⁺+OH⁻=H₂O。拆完记得约分——D 选项的 HOH 是故意写错。"}, {"tag": "化学 · 离子反应（卡片03 坑）", "q": "醋酸与 NaOH 溶液反应，正确的离子方程式是", "o": ["CH₃COOH+OH⁻=CH₃COO⁻+H₂O", "H⁺+OH⁻=H₂O", "CH₃COOH+NaOH=CH₃COONa+H₂O", "CH₃COO⁻+H⁺=CH₃COOH"], "a": 0, "exp": "醋酸是弱酸不能拆！写化学式。把弱酸拆成 H⁺ 是离子方程式第一大坑。"}, {"tag": "化学 · 离子反应（卡片03）", "q": "碳酸钙与稀盐酸反应，正确的离子方程式是", "o": ["CaCO₃+2H⁺=Ca²⁺+H₂O+CO₂↑", "CO₃²⁻+2H⁺=H₂O+CO₂↑", "CaCO₃+2H⁺=Ca²⁺+H₂CO₃", "Ca²⁺+CO₃²⁻=CaCO₃↓"], "a": 0, "exp": "CaCO₃ 是沉淀不能拆！B 错在把沉淀拆了。沉淀、气体、弱电解质三大不拆对象要背死。"}, {"tag": "化学 · 离子共存（卡片03）", "q": "酸性溶液中能大量共存的离子组是", "o": ["Cl⁻、Na⁺", "CO₃²⁻、Na⁺", "OH⁻、K⁺", "HCO₃⁻、K⁺"], "a": 0, "exp": "题干「酸性」=隐含大量 H⁺：CO₃²⁻、HCO₃⁻、OH⁻ 都会反应。隐含条件排查法：先扫颜色再扫酸碱性。"}, {"tag": "化学 · 离子共存（卡片03）", "q": "无色透明溶液中不能大量存在的离子是", "o": ["Cu²⁺", "Na⁺", "Cl⁻", "K⁺"], "a": 0, "exp": "「无色」排除有色离子：Cu²⁺ 蓝、Fe³⁺ 黄、MnO₄⁻ 紫。另外记住透明≠无色。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "还原剂在反应中的特征是", "o": ["化合价升高，失电子", "化合价降低，得电子", "化合价不变", "被还原"], "a": 0, "exp": "升失氧：升高→失电子→被氧化→是还原剂。口诀四连背熟，这类题就是送分。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "MnO₄⁻ 作氧化剂被还原，通常得到的还原产物是", "o": ["Mn²⁺", "MnO₂", "Mn", "Mn₃O₄"], "a": 0, "exp": "酸性条件下高锰酸根一般降到 +2 价 Mn²⁺（溶液近无色）。常见氧化剂及其还原产物要记名单。"}, {"tag": "化学 · 氧化还原（卡片04）", "q": "铁在氯气中燃烧的产物是", "o": ["FeCl₃", "FeCl₂", "Fe₃O₄", "FeS"], "a": 0, "exp": "Cl₂ 氧化性强，把铁直接氧化到 +3 → FeCl₃。「变价金属遇强氧化剂取高价」。"}, {"tag": "化学 · 氧化还原（卡片04 坑）", "q": "H₂S 与 SO₂ 反应生成 S 和水，SO₂ 中 +4 价的硫", "o": ["被还原，化合价降低", "被氧化，化合价升高", "价态不变", "先升后降"], "a": 0, "exp": "-2 价与 +4 价归中到 0 价，价态只靠拢不交叉。SO₂ 在这反应里是氧化剂。"}, {"tag": "化学 · 细节（卡片04 坑）", "q": "把过量 CO₂ 通入 NaOH 溶液中，主要产物是", "o": ["NaHCO₃", "Na₂CO₃", "Na₂O", "不反应"], "a": 0, "exp": "「过量」两个字一出现就要警惕：CO₂ 过量 → 生成酸式盐 NaHCO₃；少量 → Na₂CO₃。量的关系是化学题常见突变点。"}, {"tag": "化学 · 实验（卡片05 归因）", "q": "下列仪器用途正确的是", "o": ["灼烧固体用坩埚", "加热液体用坩埚", "蒸发溶液用烧杯", "量取液体用容量瓶"], "a": 0, "exp": "坩埚灼烧固体、蒸发皿蒸发、试管/烧杯加热液体、容量瓶只用于定容不加热不溶解。仪器用途错一次进黄坑。"}, {"tag": "化学 · 细节（卡片05 归因）", "q": "下列化学用语书写完全正确的是", "o": ["坩埚、酯化、萃取、褪色", "钳锅、脂化、翠取、退色", "钳锅、酯化、萃取、褪色", "坩埚、脂化、萃取、退色"], "a": 0, "exp": "错别字黑名单：坩埚（不是钳锅）、酯化（不是脂化）、萃取（不是翠取）、褪色（不是退色）。大题写错字照样扣分。"}, {"tag": "化学 · NA 陷阱（卡片02）", "q": "用 N_A 表示阿伏加德罗常数，下列说法正确的是", "o": ["标况下 22.4L H₂ 含 N_A 个分子", "1 mol H₂O 含 N_A 个氢原子", "1 mol/L NaCl 溶液含 N_A 个 Na⁺", "46g NO₂ 含 N_A 个 NO₂ 分子"], "a": 0, "exp": "B 错：1 mol 水含 2N_A 个氢原子；C 错：没给体积；D 错：NO₂ 会部分聚合成 N₂O₄，分子数小于 N_A。NA 陷阱三连：状态、体积、聚合。"}];
+const DAYS = [{"label": "D1 · 地基区 数学：集合与不等式", "qs": [0, 1, 2, 3, 4]}, {"label": "D2 · 地基区 物理：匀变速直线运动", "qs": [20, 21, 22, 23]}, {"label": "D3 · 地基区 化学：物质的量", "qs": [40, 41, 42, 43, 44, 59]}, {"label": "D4 · 地基区 数学：函数", "qs": [5, 6, 7, 9]}, {"label": "D5 · 👑 BOSS 战：周期一综合", "qs": [0, 1, 2, 3, 4, 20, 21, 22, 23, 40, 41, 42, 43, 44, 59, 5, 6, 7, 9], "boss": true}, {"label": "D6 · 模型区I 数学：二级结论", "qs": [8, 10, 11]}, {"label": "D7 · 模型区I 物理：力与平衡·牛顿定律", "qs": [24, 25, 26, 39]}, {"label": "D8 · 模型区I 化学：离子反应", "qs": [46, 47, 48, 49, 50, 51]}, {"label": "D9 · 模型区I 数学：函数综合与图象平移", "qs": [18, 11, 9]}, {"label": "D10 · 👑 BOSS 战：周期二综合", "qs": [8, 10, 11, 18, 9, 24, 25, 26, 39, 46, 47, 48, 49, 50, 51], "boss": true}, {"label": "D11 · 模型区II 数学：三角函数", "qs": [12, 13, 14, 15]}, {"label": "D12 · 模型区II 物理：平抛与圆周", "qs": [29, 30, 31, 32]}, {"label": "D13 · 模型区II 化学：氧化还原", "qs": [52, 53, 54, 55, 56]}, {"label": "D14 · 模型区II 数学：向量与动态模型", "qs": [16, 17, 19]}, {"label": "D15 · 👑 BOSS 战：周期三综合", "qs": [12, 13, 14, 15, 16, 17, 19, 29, 30, 31, 32, 52, 53, 54, 55, 56], "boss": true}, {"label": "D16 · 决战区 数学：限时综合", "qs": [11, 19, 15, 18]}, {"label": "D17 · 决战区 物理：引力·机械能·功率", "qs": [33, 34, 35, 36]}, {"label": "D18 · 决战区 化学：实验·细节·NA 陷阱", "qs": [57, 58, 59, 45]}, {"label": "D19 · 决战区 三科混合模拟", "qs": [0, 2, 5, 8, 11, 14, 18, 22, 24, 27, 30, 33, 36, 38, 41, 44, 47, 50, 53, 56, 59], "boss": true}, {"label": "D20 · 👑 BOSS 决战：开学模拟", "qs": [1, 3, 6, 9, 10, 13, 15, 17, 19, 20, 23, 26, 29, 31, 34, 37, 39, 42, 43, 45, 48, 51, 54, 57, 58, 59], "boss": true}];
+const KEY = "daily_quiz_v1";
+let cur = 0, ok = 0, ng = 0, wrong = [], seq = [], curDay = -1;
+
+function loadDone(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+function saveDone(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+function renderPicker(){
+  const done = loadDone();
+  const host = document.getElementById("daygrid");
+  host.innerHTML = "";
+  DAYS.forEach((d, i) => {
+    const b = document.createElement("button");
+    b.className = "day" + (d.boss ? " boss" : "") + (done.includes(i) ? " done" : "");
+    b.textContent = d.label;
+    b.onclick = () => startDay(i);
+    host.appendChild(b);
+  });
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function startDay(i){
+  curDay = i;
+  const d = DAYS[i];
+  let own = shuffle(d.qs.slice());
+  let qs;
+  if (d.boss) {
+    qs = own.slice(0, 8);
+  } else {
+    const past = [];
+    for (let k = 0; k < i; k++) past.push(...DAYS[k].qs);
+    const pastPool = shuffle([...new Set(past)].filter(x => !own.includes(x)));
+    qs = own.slice(0, Math.min(own.length, 5)).concat(pastPool.slice(0, Math.max(0, 5 - Math.min(own.length,5))));
+  }
+  seq = qs; cur = 0; ok = 0; ng = 0; wrong = [];
+  document.getElementById("picker").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("dlabel").textContent = d.label;
+  document.getElementById("tot").textContent = seq.length;
+  show();
+}
+function show(){
+  const q = BANK[seq[cur]];
+  document.getElementById("cur").textContent = cur + 1;
+  document.getElementById("okc").textContent = ok;
+  document.getElementById("ngc").textContent = ng;
+  document.getElementById("qtag").textContent = q.tag;
+  document.getElementById("qtext").textContent = q.q;
+  document.getElementById("exp").classList.remove("show");
+  document.getElementById("nextbtn").style.display = "none";
+  const host = document.getElementById("opts");
+  host.innerHTML = "";
+  q.o.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = "ABCD"[i] + ". " + t;
+    b.onclick = () => answer(i, b);
+    host.appendChild(b);
+  });
+}
+function answer(i, btn){
+  const q = BANK[seq[cur]];
+  const all = document.querySelectorAll("#opts .opt");
+  all.forEach(b => b.disabled = true);
+  if (i === q.a) { btn.classList.add("right"); ok++; }
+  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); }
+  const e = document.getElementById("exp");
+  e.textContent = "💡 " + q.exp;
+  e.classList.add("show");
+  document.getElementById("okc").textContent = ok;
+  document.getElementById("ngc").textContent = ng;
+  document.getElementById("nextbtn").style.display = "inline-block";
+  document.getElementById("nextbtn").textContent = (cur === seq.length - 1) ? "看结果 🏆" : "下一题 →";
+}
+function next(){
+  cur++;
+  if (cur < seq.length) { show(); return; }
+  document.getElementById("quiz").style.display = "none";
+  const done = loadDone();
+  if (ng === 0 && !done.includes(curDay)) { done.push(curDay); saveDone(done); }
+  const r = document.getElementById("result");
+  document.getElementById("rtitle").textContent =
+    ng === 0 ? "✅ 当天通关！" : ok >= seq.length * 0.6 ? "⚠️ 基本过关，补两个坑" : "❌ 今天先回卡片，明天再测";
+  document.getElementById("rscore").textContent = "答对 " + ok + " / " + seq.length + " 题" + (ng === 0 ? "，格子已点亮 ✅" : "，全对才能点亮格子");
+  const wl = document.getElementById("wlist");
+  wl.innerHTML = wrong.length ? "<p style='color:#fecaca;font-weight:700;margin-bottom:4px'>今天的坑（记进坑本，明天小测还会再遇到）：</p>" : "";
+  wrong.forEach(q => {
+    const d = document.createElement("div");
+    d.className = "witem";
+    d.innerHTML = "<b>" + q.tag + "</b> " + q.q + "<br>✅ " + "ABCD"[q.a] + ". " + q.o[q.a] + "<br>💡 " + q.exp;
+    wl.appendChild(d);
+  });
+  r.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function backToPicker(){
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("picker").style.display = "block";
+  renderPicker();
+}
+function resetAll(){ if (confirm("确定清空所有通关记录？")) { saveDone([]); renderPicker(); } }
+renderPicker();
+</script>
+</body></html>

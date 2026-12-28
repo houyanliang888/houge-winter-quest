@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寒假三科闯关打卡器</title>
+<style>
+  :root{
+    --gold:#d97706; --gold2:#f59e0b; --ink:#1f2933; --ink2:#52606d;
+    --line:#e2e8f0; --bg:#101418; --panel:#1a2027; --panel2:#232b34;
+    --green:#22c55e; --red:#ef4444; --blue:#3b82f6; --purple:#a855f7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:#e5e9ef;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+       padding:18px 14px 40px;}
+  .wrap{max-width:860px;margin:0 auto;}
+  header{background:linear-gradient(135deg,#7c2d12,#b45309);border-radius:20px;padding:22px 24px;margin-bottom:14px;position:relative;overflow:hidden;}
+  header h1{font-size:22px;font-weight:800;letter-spacing:1px;}
+  header .sub{font-size:13px;opacity:.85;margin-top:4px;}
+  .scorebox{display:flex;align-items:flex-end;gap:14px;margin-top:14px;flex-wrap:wrap;}
+  .score{font-size:44px;font-weight:800;color:#fde68a;line-height:1;font-family:Georgia,serif;}
+  .score small{font-size:14px;color:#fcd34d;}
+  .rank{font-size:15px;font-weight:800;padding:7px 16px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;}
+  .streak{font-size:13px;background:rgba(0,0,0,.25);padding:6px 12px;border-radius:99px;color:#fecaca;}
+  .bar{height:10px;border-radius:99px;background:rgba(0,0,0,.3);margin-top:14px;overflow:hidden;}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f97316);border-radius:99px;transition:width .4s;}
+  .bartip{font-size:12px;opacity:.8;margin-top:6px;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  .stat{background:var(--panel);border:1px solid #2c3540;border-radius:14px;padding:12px 14px;}
+  .stat b{display:block;font-size:20px;color:#fbbf24;font-family:Georgia,serif;}
+  .stat span{font-size:12px;color:#8b95a3;}
+  h2{font-size:16px;color:#fcd34d;margin:16px 0 10px;letter-spacing:1px;}
+  .weeks{display:grid;gap:14px;}
+  .week{background:var(--panel);border:1px solid #2c3540;border-radius:18px;padding:14px;}
+  .week-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;}
+  .week-h b{font-size:15px;}
+  .week-h small{color:#8b95a3;font-size:12px;}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .day{background:var(--panel2);border:1px solid #2c3540;border-radius:14px;padding:8px 6px;min-height:118px;position:relative;}
+  .day.boss{border-color:var(--gold);}
+  .day.no{opacity:.35;}
+  .dnum{font-size:12px;color:#8b95a3;font-weight:700;}
+  .dnum em{font-style:normal;color:#e5e9ef;font-size:15px;font-family:Georgia,serif;}
+  .chips{display:flex;flex-direction:column;gap:5px;margin-top:7px;}
+  .chip{border:1px solid #3b4553;background:#2b343f;color:#9aa5b1;border-radius:9px;
+        font-size:12px;font-weight:700;padding:5px 4px;text-align:center;cursor:pointer;user-select:none;
+        transition:all .15s;}
+  .chip:hover{border-color:#64748b;}
+  .chip.on.g{background:#14532d;border-color:var(--green);color:#bbf7d0;}
+  .chip.on.f{background:#1e3a5f;border-color:var(--blue);color:#bfdbfe;}
+  .chip.on.e{background:#4c1d24;border-color:#f43f5e;color:#fecdd3;}
+  .chip.on.b{background:#78350f;border-color:var(--gold2);color:#fde68a;}
+  .pts{position:absolute;top:6px;right:8px;font-size:11px;color:#fbbf24;font-family:Georgia,serif;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+         background:#fbbf24;color:#431407;font-weight:800;padding:10px 22px;border-radius:99px;
+         font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:9;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .shop{background:var(--panel);border:1px solid #2c3540;border-radius:18px;padding:16px;}
+  .shoprow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #2c3540;font-size:14px;}
+  .shoprow:last-child{border-bottom:none;}
+  .shoprow .got{color:var(--green);font-weight:800;}
+  .tools{margin-top:14px;text-align:center;}
+  .tools button{background:var(--panel2);color:#9aa5b1;border:1px solid #3b4553;border-radius:12px;
+        padding:9px 20px;font-size:13px;cursor:pointer;margin:0 6px;}
+  .tools button:hover{color:#e5e9ef;border-color:#64748b;}
+  @media(max-width:640px){ .days{gap:5px;} .day{min-height:106px;padding:6px 4px;} .stat b{font-size:16px;} }
+  @media print{ body{background:#fff;color:#111;} header{color:#111;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>⚔️ 寒假三科闯关 · 打卡器</h1>
+  <div class="sub">主关卡 +20 · 快闪 +10 · 错题 +5 · BOSS 战 +40 · 一个 5 天周期全勤再 +30（满勤约 840 分）</div>
+  <div class="scorebox">
+    <div class="score"><span id="score">0</span><small> 分</small></div>
+    <div class="rank" id="rank">青铜学徒</div>
+    <div class="streak" id="streak">🔥 连击 0 天</div>
+  </div>
+  <div class="bar"><i id="bar" style="width:0%"></i></div>
+  <div class="bartip" id="bartip">距离下一段位还差 200 分</div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="s-main">0/16</b><span>主关卡</span></div>
+  <div class="stat"><b id="s-flash">0/16</b><span>轻量快闪</span></div>
+  <div class="stat"><b id="s-err">0/16</b><span>错题击杀</span></div>
+  <div class="stat"><b id="s-boss">0/4</b><span>BOSS 战</span></div>
+</div>
+
+<h2>🗺️ 闯关地图（20 天 · 4 个周期，点小按钮打卡）</h2>
+<div class="weeks" id="weeks"></div>
+
+<h2>🎁 积分商店</h2>
+<div class="shop" id="shop">
+  <div class="shoprow"><span>150 分 · 指定一顿家庭聚餐吃什么</span><span id="sh150"></span></div>
+  <div class="shoprow"><span>300 分 · 一件 100 元内心愿物品</span><span id="sh300"></span></div>
+  <div class="shoprow"><span>500 分 · 开学前大心愿（家长定上限）</span><span id="sh500"></span></div>
+  <div class="shoprow"><span>700 分 · 传说勇者终极大奖 + 一日游</span><span id="sh700"></span></div>
+</div>
+
+<div class="tools">
+  <button onclick="if(confirm('确定清空全部打卡记录？此操作不可恢复！')){localStorage.removeItem(KEY);location.reload();}">清空重来</button>
+  <button onclick="alert('玩法：20 天共 4 个周期。每个周期 D1~D4 学习日点三个按钮打卡（主关卡/快闪/错题），D5 是 BOSS 战日只点 BOSS 按钮。积分段位自动算，数据保存在本机。')">怎么玩？</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+const KEY = "winter2027_quest_v2";
+const RANKS = [
+  [0,"青铜学徒","#64748b"],[150,"白银斗士","#0ea5e9"],
+  [300,"黄金骑士","#f59e0b"],[500,"铂金战神","#dc2626"],[700,"传说勇者","#a855f7"]
+];
+const WEEKS = [
+  {t:"第 1 区 · 地基区", n:"数学：集合不等式·函数概念｜物理：匀变速运动｜化学：物质的量"},
+  {t:"第 2 区 · 模型区 I", n:"数学：指对幂函数+二级结论｜物理：力与平衡·牛顿定律｜化学：离子反应"},
+  {t:"第 3 区 · 模型区 II", n:"数学：三角函数+动态模型｜物理：平抛与圆周｜化学：氧化还原·元素化合物"},
+  {t:"第 4 区 · BOSS 决战区", n:"三科综合复盘：错题重做 + 各一套限时卷"}
+];
+let S = {};
+try{ S = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ S = {}; }
+
+function get(d,k){ return !!(S["d"+d] && S["d"+d][k]); }
+function toggle(d,k){
+  S["d"+d] = S["d"+d] || {};
+  S["d"+d][k] = !S["d"+d][k];
+  save();
+  const pts = {g:20,f:10,e:5,b:40}[k];
+  toast((S["d"+d][k] ? "+" : "-") + pts + "　" + {g:"主关卡",f:"轻量快闪",e:"错题击杀",b:"BOSS 战"}[k] + (S["d"+d][k] ? " 完成！" : " 已取消"));
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); render(); }
+
+function calc(){
+  let main=0,flash=0,err=0,boss=0,combo=0,cur=0,cycles=0;
+  for(let d=1;d<=20;d++){
+    const isBoss = d%5===0;
+    if(isBoss){
+      if(get(d,"b")){ boss++; cur++; combo=Math.max(combo,cur); } else cur=0;
+      continue;
+    }
+    const g=get(d,"g"),f=get(d,"f"),e=get(d,"e");
+    if(g)main++; if(f)flash++; if(e)err++;
+    if(g||f||e){cur++; combo=Math.max(combo,cur);} else cur=0;
+  }
+  for(let w=0;w<4;w++){
+    let ok=true;
+    for(let i=1;i<=4;i++){
+      const d=w*5+i;
+      if(!(get(d,"g")&&get(d,"f")&&get(d,"e"))) ok=false;
+    }
+    if(!get(w*5+5,"b")) ok=false;
+    if(ok) cycles++;
+  }
+  const score = main*20 + flash*10 + err*5 + boss*40 + cycles*30;
+  return {score,main,flash,err,boss,combo,cycles};
+}
+
+function render(){
+  const c = calc();
+  document.getElementById("score").textContent = c.score;
+  let r = RANKS[0];
+  for(const x of RANKS) if(c.score >= x[0]) r = x;
+  document.getElementById("rank").textContent = r[1];
+  document.getElementById("rank").style.background = r[2];
+  document.getElementById("streak").textContent = "🔥 连击 " + c.combo + " 天";
+  const next = RANKS.find(x=>x[0] > c.score);
+  const base = r[0];
+  const pct = next ? Math.min(100, Math.round((c.score-base)/(next[0]-base)*100)) : 100;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("bartip").textContent = next
+    ? next[1] + " 还差 " + (next[0]-c.score) + " 分（进度 " + pct + "%）"
+    : "已满级 · 传说勇者！";
+  document.getElementById("s-main").textContent = c.main+"/16";
+  document.getElementById("s-flash").textContent = c.flash+"/16";
+  document.getElementById("s-err").textContent = c.err+"/16";
+  document.getElementById("s-boss").textContent = c.boss+"/4";
+  document.getElementById("s-boss").parentElement.querySelector("span").textContent = c.boss>=4?"BOSS 战（全通关！）":"BOSS 战";
+  [["sh150",150],["sh300",300],["sh500",500],["sh700",700]].forEach(([id,th])=>{
+    const el = document.getElementById(id);
+    if(c.score>=th){ el.textContent="✓ 已达成"; el.className="got"; }
+    else { el.textContent="还差 " + (th-c.score) + " 分"; el.className=""; }
+  });
+  renderWeeks();
+}
+
+function renderWeeks(){
+  const host = document.getElementById("weeks");
+  let html = "";
+  for(let w=0; w<4; w++){
+    html += '<div class="week"><div class="week-h"><b>⚔️ ' + WEEKS[w].t + '</b><small>' + WEEKS[w].n + '</small></div><div class="days">';
+    for(let i=1; i<=5; i++){
+      const d = w*5+i;
+      const isBoss = i===5;
+      const cls = "day" + (isBoss?" boss":"");
+      const chip = (k,label,on)=>{
+        return '<div class="chip ' + (on?("on "+k):"") + '" data-d="'+d+'" data-k="'+k+'">' + label + (on?" ✓":"") + '</div>';
+      };
+      html += '<div class="' + cls + '"><div class="dnum">D<em>' + d + '</em>' + (isBoss?" 👑":"") + '</div><div class="pts" id="p'+d+'"></div><div class="chips">'
+        + (isBoss ? chip("b","👑 BOSS战",get(d,"b"))
+                  : chip("g","⚔ 主关卡",get(d,"g")) + chip("f","⚡ 快闪",get(d,"f")) + chip("e","🗡 错题",get(d,"e")))
+        + '</div></div>';
+    }
+    html += '</div></div>';
+  }
+  host.innerHTML = html;
+  host.querySelectorAll(".chip").forEach(el=>{
+    el.onclick = ()=>toggle(+el.dataset.d, el.dataset.k);
+  });
+  for(let d=1;d<=20;d++){
+    let p;
+    if(d%5===0){ p = get(d,"b")?40:0; }
+    else { p = (get(d,"g")?20:0)+(get(d,"f")?10:0)+(get(d,"e")?5:0); }
+    document.getElementById("p"+d).textContent = p?("+"+p):"";
+  }
+}
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 1400);
+}
+render();
+</script>
+</body>
+</html>
