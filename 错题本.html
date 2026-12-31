@@ -10,19 +10,19 @@
   .wrap{max-width:720px;margin:0 auto;}
   h1{font-size:22px;color:#fbbf24;margin-bottom:4px;}
   .sub{color:#94a3b8;font-size:13.5px;margin-bottom:16px;line-height:1.6;}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
-  .st{background:#1e293b;border-radius:12px;padding:12px 6px;text-align:center;}
-  .st b{display:block;font-size:22px;color:#fbbf24;}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+  .st{background:#1e293b;border-radius:12px;padding:12px 4px;text-align:center;}
+  .st b{display:block;font-size:20px;color:#fbbf24;}
   .st small{color:#94a3b8;font-size:12px;}
+  .st.k b{color:#86efac;}
   .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
   .tab{background:#1e293b;border:1.5px solid #334155;color:#e2e8f0;border-radius:99px;
        padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;}
   .tab.on{background:#fbbf24;color:#0f172a;border-color:#fbbf24;}
   .item{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px 16px;margin-bottom:11px;}
-  .item.mastered{opacity:.62;border-color:#14532d;}
   .tag{font-size:12px;color:#94a3b8;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
   .nbadge{color:#fecaca;}
-  .mbadge{color:#86efac;}
+  .kbadge{color:#86efac;}
   .qq{font-size:15.5px;line-height:1.7;color:#f1f5f9;margin-bottom:8px;}
   .ans{font-size:13.5px;color:#bbf7d0;line-height:1.6;}
   .exp{font-size:13px;color:#cbd5e1;line-height:1.7;background:#0f172a;border-left:3px solid #fbbf24;
@@ -30,7 +30,6 @@
   .irow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
   .sbtn{background:#0f172a;border:1px solid #475569;color:#cbd5e1;border-radius:10px;
         padding:6px 14px;font-size:13px;cursor:pointer;}
-  .sbtn.green{border-color:#22c55e;color:#bbf7d0;}
   .sbtn.red{border-color:#dc2626;color:#fecaca;}
   .btn{display:inline-block;background:#fbbf24;color:#0f172a;border:none;border-radius:12px;
        padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px;}
@@ -59,18 +58,18 @@
 <a class="backbtn" href="index.html">← 返回</a>
 <div class="wrap">
   <h1>📕 错题本 · 你的专属坑图</h1>
-  <div class="sub">三科测验和每日小测答错的题会<b style="color:#fecaca">自动收进来</b>。复习重练答对一道就标记"已掌握"；<br>再错一次会重新变回"待攻克"。错题越少，说明坑踩得越干净。</div>
+  <div class="sub">答错自动收进来；<b style="color:#fecaca">连对 3 次</b>才彻底掌握、自动移出错题本——复习重练答对算 1 次，<br>后面测验、每日小测再遇到它答对也算 1 次。中途答错，连对次数清零重计。错题越少，坑踩得越干净。</div>
   <div id="main">
     <div class="stats" id="stats"></div>
     <div class="tabs" id="tabs"></div>
     <div id="list"></div>
     <div style="text-align:center;margin-top:6px;">
-      <button class="btn" onclick="startReview()">🔁 复习重练（未掌握的题）</button>
+      <button class="btn" onclick="startReview()">🔁 复习重练（连对 3 次拉出）</button>
       <button class="btn ghost" onclick="clearAll()">🗑 清空错题本</button>
     </div>
   </div>
   <div id="quiz" style="display:none">
-    <div class="bar"><span>错题重练</span><span>第 <b id="cur">1</b>/<b id="tot"></b> 题 · 掌握 <b id="okc">0</b> · 又错 <b id="ngc">0</b></span></div>
+    <div class="bar"><span>错题重练</span><span>第 <b id="cur">1</b>/<b id="tot"></b> 题 · 答对 <b id="okc">0</b> · 答错 <b id="ngc">0</b></span></div>
     <div class="qcard">
       <div class="qtag" id="qtag"></div>
       <div class="qtext" id="qtext"></div>
@@ -83,77 +82,81 @@
   <div class="result" id="result">
     <h2 id="rtitle"></h2>
     <p id="rscore"></p>
+    <p id="rpulled" style="color:#86efac;font-size:14px;line-height:1.7;"></p>
     <button class="btn" onclick="backMain()">返回错题本</button>
     <button class="btn ghost" onclick="startReview()">再来一轮</button>
   </div>
 </div>
 <script>
 const KEY = "wrongbook_v1";
-let bk = [], filter = {m:-1, s:"全部"}, seq = [], cur = 0, ok = 0, ng = 0;
+const NEED = 3;   // 连对 3 次拉出
+let bk = [], subjFilter = "全部", seq = [], cur = 0, ok = 0, ng = 0, pulled = [];
 
-function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+function load(){
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){}
+  const keep = [];
+  a.forEach(x => {
+    if (x.m === 1) { bumpDone(1); return; }        // 旧版"已掌握"条目 → 计入已消灭并移出
+    x.k = x.k || 0; delete x.m;
+    keep.push(x);
+  });
+  try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch(e){}
+  return keep;
+}
 function save(){ localStorage.setItem(KEY, JSON.stringify(bk)); }
+function bumpDone(v){ try { localStorage.setItem("wrongbook_done_v1", String(Number(localStorage.getItem("wrongbook_done_v1")||"0")+v)); } catch(e){} }
+function doneCount(){ try { return Number(localStorage.getItem("wrongbook_done_v1")||"0"); } catch(e){ return 0; } }
 function subj(t){ return t.startsWith("数学") ? "数学" : t.startsWith("物理") ? "物理" : "化学"; }
 
 function renderStats(){
-  const s = {数学:0, 物理:0, 化学:0}; let m = 0;
-  bk.forEach(x => { s[subj(x.tag)]++; if (x.m) m++; });
+  const s = {数学:0, 物理:0, 化学:0};
+  bk.forEach(x => s[subj(x.tag)]++);
   document.getElementById("stats").innerHTML =
-    '<div class="st"><b>' + bk.length + '</b><small>累计错题</small></div>' +
+    '<div class="st"><b>' + bk.length + '</b><small>在坑里</small></div>' +
     '<div class="st"><b>' + s.数学 + '</b><small>数学</small></div>' +
     '<div class="st"><b>' + s.物理 + '</b><small>物理</small></div>' +
-    '<div class="st"><b>' + s.化学 + '</b><small>化学</small></div>';
+    '<div class="st"><b>' + s.化学 + '</b><small>化学</small></div>' +
+    '<div class="st k"><b>' + doneCount() + '</b><small>已消灭 🎉</small></div>';
 }
 
 function renderTabs(){
   const subs = ["全部","数学","物理","化学"];
-  const ms = [[-1,"全部状态"],[0,"待攻克"],[1,"已掌握"]];
   let h = "";
-  ms.forEach(p => { h += '<button class="tab' + (filter.m===p[0]?" on":"") + '" onclick="setM(' + p[0] + ')">' + p[1] + '</button>'; });
-  h += '<span style="width:100%;height:2px"></span>';
-  subs.forEach(s => { h += '<button class="tab' + (filter.s===s?" on":"") + '" onclick="setS(\''+s+'\')">' + (s==="全部"?"全科":s) + '</button>'; });
+  subs.forEach(s => { h += '<button class="tab' + (subjFilter===s?" on":"") + '" onclick="setS(\''+s+'\')">' + (s==="全部"?"全科":s) + '</button>'; });
   document.getElementById("tabs").innerHTML = h;
 }
-function setM(v){ filter.m = v; renderTabs(); renderList(); }
-function setS(v){ filter.s = v; renderTabs(); renderList(); }
+function setS(v){ subjFilter = v; renderTabs(); renderList(); }
 
 function renderList(){
   const host = document.getElementById("list");
-  const items = bk.map((x,i)=>[x,i]).filter(p =>
-    (filter.m < 0 || p[0].m === filter.m) && (filter.s === "全部" || subj(p[0].tag) === filter.s));
+  const items = bk.map((x,i)=>[x,i]).filter(p => subjFilter === "全部" || subj(p[0].tag) === subjFilter);
   if (!bk.length) {
-    host.innerHTML = '<div class="empty">✨ 错题本还是空的。<br>去「每日小测」或「三科测验」里答题，做错的题会自动收进来。</div>';
+    host.innerHTML = '<div class="empty">' + (doneCount() > 0
+      ? '🎉 错题本清零！已消灭 ' + doneCount() + ' 道错题。<br>继续做题，再错再收。'
+      : '✨ 错题本还是空的。<br>去「每日小测」或「三科测验」里答题，做错的题会自动收进来。') + '</div>';
     return;
   }
-  if (!items.length) {
-    host.innerHTML = '<div class="empty">这个筛选条件下没有错题 🎉</div>';
-    return;
-  }
+  if (!items.length) { host.innerHTML = '<div class="empty">这个科目暂时没有错题 🎉</div>'; return; }
   host.innerHTML = "";
-  const D = new Date().getTime();
   items.forEach(p => {
     const x = p[0];
     const d = document.createElement("div");
-    d.className = "item" + (x.m ? " mastered" : "");
+    d.className = "item";
     const dt = new Date(x.t);
     const ds = (dt.getMonth()+1) + "月" + dt.getDate() + "日";
     d.innerHTML =
       '<div class="tag"><span>' + x.tag + '</span><span>' +
-      (x.m ? '<span class="mbadge">✔ 已掌握</span> ' : '') +
+      (x.k > 0 ? '<span class="kbadge">连对 ' + x.k + '/' + NEED + '</span> ' : '') +
       '<span class="nbadge">错 ' + x.n + ' 次</span> · ' + ds + '</span></div>' +
       '<div class="qq">' + x.q + '</div>' +
       '<div class="ans">✅ 正确答案：' + "ABCD"[x.a] + ". " + x.o[x.a] + '</div>' +
       '<div class="exp">💡 ' + x.exp + '</div>' +
-      '<div class="irow">' +
-      (x.m ? '<button class="sbtn" onclick="unmaster(' + p[1] + ')">↩ 没掌握，放回待攻克</button>'
-           : '<button class="sbtn green" onclick="master(' + p[1] + ')">✔ 标记已掌握</button>') +
-      '<button class="sbtn red" onclick="removeItem(' + p[1] + ')">移出错题本</button></div>';
+      '<div class="irow"><button class="sbtn red" onclick="removeItem(' + p[1] + ')">移出错题本</button></div>';
     host.appendChild(d);
   });
 }
 
-function master(i){ bk[i].m = 1; save(); renderStats(); renderList(); }
-function unmaster(i){ bk[i].m = 0; save(); renderStats(); renderList(); }
 function removeItem(i){
   if (confirm("把这道题移出错题本？（不再复习它）")) { bk.splice(i,1); save(); renderAll(); }
 }
@@ -162,13 +165,12 @@ function clearAll(){
 }
 function renderAll(){ bk = load(); renderStats(); renderTabs(); renderList(); }
 
-/* ---------- 复习重练：选项打乱，答对=掌握，答错=记一次 ---------- */
+/* ---------- 复习重练：选项打乱；答对连对+1（满 3 拉出），答错清零 ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function startReview(){
-  const pool = bk.filter(x => !x.m);
-  if (!pool.length) { alert("没有待攻克的错题，全掌握啦 🎉"); return; }
-  seq = shuffle(pool.slice());
-  cur = 0; ok = 0; ng = 0;
+  if (!bk.length) { alert("错题本是空的，没有可复习的题 🎉"); return; }
+  seq = shuffle(bk.slice());
+  cur = 0; ok = 0; ng = 0; pulled = [];
   document.getElementById("main").style.display = "none";
   document.getElementById("result").style.display = "none";
   document.getElementById("quiz").style.display = "block";
@@ -180,7 +182,7 @@ function show(){
   document.getElementById("cur").textContent = cur + 1;
   document.getElementById("okc").textContent = ok;
   document.getElementById("ngc").textContent = ng;
-  document.getElementById("qtag").textContent = q.tag + "（错过 " + q.n + " 次）";
+  document.getElementById("qtag").textContent = q.tag + "（错过 " + q.n + " 次" + (q.k > 0 ? " · 已连对 " + q.k + "/" + NEED : "") + "）";
   document.getElementById("qtext").textContent = q.q;
   document.getElementById("exp").classList.remove("show");
   document.getElementById("nextbtn").style.display = "none";
@@ -201,16 +203,23 @@ function answer(i, btn){
   const all = document.querySelectorAll("#opts .opt");
   all.forEach(b => b.disabled = true);
   const hit = bk.find(x => x.q === q.q);
-  if (i === q._na) { btn.classList.add("right"); ok++; if (hit) hit.m = 1; }
-  else {
+  if (i === q._na) {
+    btn.classList.add("right"); ok++;
+    q.k = (q.k || 0) + 1;
+    if (q.k >= NEED && hit) { bk.splice(bk.indexOf(hit), 1); bumpDone(1); pulled.push(q); }
+  } else {
     btn.classList.add("wrong"); all[q._na].classList.add("right"); ng++;
-    if (hit) { hit.m = 0; hit.n++; hit.t = Date.now(); }
+    q.k = 0; q.n++; q.t = Date.now();
   }
   save();
   document.getElementById("okc").textContent = ok;
   document.getElementById("ngc").textContent = ng;
   const e = document.getElementById("exp");
-  e.textContent = "💡 " + q.exp;
+  let msg = "💡 " + q.exp;
+  if (i === q._na) msg += (pulled.includes(q) ? "  🎉 连对满 " + NEED + " 次，已彻底掌握、移出错题本！"
+                            : "  ✅ 连对 " + q.k + "/" + NEED + "，再连对 " + (NEED - q.k) + " 次就拉出（中途答错清零）");
+  else msg += "  ❌ 连对次数已清零，这道题留在坑里继续练";
+  e.textContent = msg;
   e.classList.add("show");
   document.getElementById("nextbtn").style.display = "inline-block";
   document.getElementById("nextbtn").textContent = (cur === seq.length - 1) ? "看战报 🏆" : "下一题 →";
@@ -221,9 +230,12 @@ function next(){
   document.getElementById("quiz").style.display = "none";
   const r = document.getElementById("result");
   document.getElementById("rtitle").textContent =
-    ng === 0 ? "🏆 这轮全对，坑都填平了！" : ok >= seq.length * 0.7 ? "👍 不错，还剩几个坑" : "⚠️ 坑还很多，回卡片再看看";
+    ng === 0 ? (pulled.length ? "🏆 全对，还填平了 " + pulled.length + " 个坑！" : "🏆 这轮全对！")
+             : ok >= seq.length * 0.7 ? "👍 不错，还剩几个坑" : "⚠️ 坑还很多，回卡片再看看";
   document.getElementById("rscore").textContent =
-    "本轮 " + ok + " / " + seq.length + " 题答对：答对的已标记掌握，答错的重新记为待攻克（错过次数 +1）。";
+    "本轮答对 " + ok + " / " + seq.length + " 题。规则：连对满 " + NEED + " 次自动拉出，答错清零重计。";
+  document.getElementById("rpulled").textContent =
+    pulled.length ? "🎉 本轮拉出：" + pulled.map(x => x.tag.split("·")[0].trim() + "「" + x.q.slice(0, 16) + "…」").join("、") : "";
   r.style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

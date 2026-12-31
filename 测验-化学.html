@@ -62,13 +62,24 @@ const ROUND = Math.min(20, DATA.length);
 const KEY = "chem_quiz_v1";
 let order = [], idx = 0, ok = 0, ng = 0, wrong = [];
 
+function wbLoad(){ try { return JSON.parse(localStorage.getItem("wrongbook_v1") || "[]"); } catch(e){ return []; } }
+function wbSave(bk){ try { localStorage.setItem("wrongbook_v1", JSON.stringify(bk)); } catch(e){} }
+function wbDone(v){ try { localStorage.setItem("wrongbook_done_v1", String(Number(localStorage.getItem("wrongbook_done_v1")||"0")+v)); } catch(e){} }
+const WB_NEED = 3;   // 连对 3 次才拉出错题本
 function addWrong(q){
-  let bk = [];
-  try { bk = JSON.parse(localStorage.getItem("wrongbook_v1") || "[]"); } catch(e){}
+  const bk = wbLoad();
   const hit = bk.find(x => x.q === q.q);
-  if (hit) { hit.n++; hit.t = Date.now(); hit.m = 0; }
-  else bk.push({ tag:q.tag, q:q.q, o:q.o, a:q.a, exp:q.exp, t:Date.now(), n:1, m:0 });
-  try { localStorage.setItem("wrongbook_v1", JSON.stringify(bk)); } catch(e){}
+  if (hit) { hit.n++; hit.k = 0; hit.t = Date.now(); }
+  else bk.push({ tag:q.tag, q:q.q, o:q.o, a:q.a, exp:q.exp, t:Date.now(), n:1, k:0 });
+  wbSave(bk);
+}
+function addRight(q){
+  const bk = wbLoad();
+  const hit = bk.find(x => x.q === q.q);
+  if (!hit) return;
+  hit.k = (hit.k || 0) + 1;
+  if (hit.k >= WB_NEED) { bk.splice(bk.indexOf(hit), 1); wbDone(1); }
+  wbSave(bk);
 }
 
 function start(){
@@ -106,7 +117,7 @@ function answer(i, btn){
   const q = DATA[order[idx]];
   const all = document.querySelectorAll("#opts .opt");
   all.forEach(b => b.disabled = true);
-  if (i === q.a) { btn.classList.add("right"); ok++; }
+  if (i === q.a) { btn.classList.add("right"); ok++; addRight(q); }
   else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); addWrong(q); }
   const e = document.getElementById("exp");
   e.textContent = "💡 " + q.exp;
