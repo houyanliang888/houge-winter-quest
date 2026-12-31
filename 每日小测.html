@@ -72,6 +72,15 @@ const DAYS = [{"label": "D1 · 地基区 数学：集合与不等式", "qs": [0,
 const KEY = "daily_quiz_v1";
 let cur = 0, ok = 0, ng = 0, wrong = [], seq = [], curDay = -1;
 
+function addWrong(q){
+  let bk = [];
+  try { bk = JSON.parse(localStorage.getItem("wrongbook_v1") || "[]"); } catch(e){}
+  const hit = bk.find(x => x.q === q.q);
+  if (hit) { hit.n++; hit.t = Date.now(); hit.m = 0; }
+  else bk.push({ tag:q.tag, q:q.q, o:q.o, a:q.a, exp:q.exp, t:Date.now(), n:1, m:0 });
+  try { localStorage.setItem("wrongbook_v1", JSON.stringify(bk)); } catch(e){}
+}
+
 function loadDone(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
 function saveDone(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
 function renderPicker(){
@@ -138,7 +147,7 @@ function answer(i, btn){
   const all = document.querySelectorAll("#opts .opt");
   all.forEach(b => b.disabled = true);
   if (i === q.a) { btn.classList.add("right"); ok++; }
-  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); }
+  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); addWrong(q); }
   const e = document.getElementById("exp");
   e.textContent = "💡 " + q.exp;
   e.classList.add("show");
@@ -158,7 +167,7 @@ function next(){
     ng === 0 ? "✅ 当天通关！" : ok >= seq.length * 0.6 ? "⚠️ 基本过关，补两个坑" : "❌ 今天先回卡片，明天再测";
   document.getElementById("rscore").textContent = "答对 " + ok + " / " + seq.length + " 题" + (ng === 0 ? "，格子已点亮 ✅" : "，全对才能点亮格子");
   const wl = document.getElementById("wlist");
-  wl.innerHTML = wrong.length ? "<p style='color:#fecaca;font-weight:700;margin-bottom:4px'>今天的坑（记进坑本，明天小测还会再遇到）：</p>" : "";
+  wl.innerHTML = wrong.length ? "<p style='color:#fecaca;font-weight:700;margin-bottom:4px'>今天的坑（已自动记进错题本，去错题本复习重练）：</p>" : "";
   wrong.forEach(q => {
     const d = document.createElement("div");
     d.className = "witem";

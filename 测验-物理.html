@@ -37,7 +37,7 @@
 <a class="backbtn" href="学习资料总入口.html">← 返回</a>
 <div class="wrap">
   <h1>⚔️ 物理 · 闯关测验</h1>
-  <div class="sub">题库 40 题，每次开考随机抽 20 题——每轮都不一样。<br>40 题题库全部对着物理卡出：匀变速、追及相遇、牛顿定律、传送带板块、平抛圆周、引力机械能、实验、动态受力。<br>答对 +5 分的节奏：做错不扣分，看解析、回卡片、再重练。</div>
+  <div class="sub">题库 40 题，每次开考随机抽 20 题——每轮都不一样。<br>40 题题库全部对着物理卡出：匀变速、追及相遇、牛顿定律、传送带板块、平抛圆周、引力机械能、实验、动态受力。<br>答对 +5 分的节奏：做错不扣分，看解析、回卡片、再重练。答错的题会<b style="color:#fecaca">自动收进错题本</b>。</div>
   <div class="result" id="result">
     <h2 id="rtitle"></h2>
     <p id="rscore"></p>
@@ -61,6 +61,15 @@ const DATA = [{"tag": "物理 · 匀变速（卡片04）", "q": "纸带上相邻
 const ROUND = Math.min(20, DATA.length);
 const KEY = "phys_quiz_v1";
 let order = [], idx = 0, ok = 0, ng = 0, wrong = [];
+
+function addWrong(q){
+  let bk = [];
+  try { bk = JSON.parse(localStorage.getItem("wrongbook_v1") || "[]"); } catch(e){}
+  const hit = bk.find(x => x.q === q.q);
+  if (hit) { hit.n++; hit.t = Date.now(); hit.m = 0; }
+  else bk.push({ tag:q.tag, q:q.q, o:q.o, a:q.a, exp:q.exp, t:Date.now(), n:1, m:0 });
+  try { localStorage.setItem("wrongbook_v1", JSON.stringify(bk)); } catch(e){}
+}
 
 function start(){
   order = DATA.map((_, i) => i);
@@ -98,7 +107,7 @@ function answer(i, btn){
   const all = document.querySelectorAll("#opts .opt");
   all.forEach(b => b.disabled = true);
   if (i === q.a) { btn.classList.add("right"); ok++; }
-  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); }
+  else { btn.classList.add("wrong"); all[q.a].classList.add("right"); ng++; wrong.push(q); addWrong(q); }
   const e = document.getElementById("exp");
   e.textContent = "💡 " + q.exp;
   e.classList.add("show");
