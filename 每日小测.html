@@ -43,7 +43,7 @@
 <a class="backbtn" href="学习资料总入口.html">← 返回</a>
 <div class="wrap">
   <h1>🎯 每日小测 · 学完就验</h1>
-  <div class="sub">每天学完关卡，点当天的格子做 <b>5 道小题</b>（当天内容 + 前几天的滚动复习）。👑 BOSS 日做 <b>8 题综合</b>。<br>题库 119 题：同一天重做会换题，多刷几遍把每个坑都踩一遍。全对才算当天通关，错了的题解析会告诉你回看哪张卡。</div>
+  <div class="sub">每天学完关卡，点当天的格子做 <b>10 道小题</b>（当天内容优先 + 往日滚动复习）。👑 BOSS 日也是 <b>10 题</b>，三科混着来。<br>题库 119 题：同一天重做会换题，多刷几遍把每个坑都踩一遍。全对才算当天通关，错了的题解析会告诉你回看哪张卡。</div>
   <div id="picker">
     <div class="daygrid" id="daygrid"></div>
     <button class="btn" onclick="resetAll()">清空通关记录</button>
@@ -93,12 +93,18 @@ function startDay(i){
   let own = shuffle(d.qs.slice());
   let qs;
   if (d.boss) {
-    qs = own.slice(0, 8);
+    qs = own.slice(0, 10);
   } else {
     const past = [];
     for (let k = 0; k < i; k++) past.push(...DAYS[k].qs);
     const pastPool = shuffle([...new Set(past)].filter(x => !own.includes(x)));
-    qs = own.slice(0, Math.min(own.length, 5)).concat(pastPool.slice(0, Math.max(0, 5 - Math.min(own.length,5))));
+    const nOwn = Math.min(own.length, 10);
+    qs = own.slice(0, nOwn);
+    if (qs.length < 10) qs = qs.concat(pastPool.slice(0, 10 - qs.length));
+    if (qs.length < 10) {
+      const rest = shuffle(BANK.map((_, k2) => k2).filter(x => !qs.includes(x)));
+      qs = qs.concat(rest.slice(0, 10 - qs.length));
+    }
   }
   seq = qs; cur = 0; ok = 0; ng = 0; wrong = [];
   document.getElementById("picker").style.display = "none";
