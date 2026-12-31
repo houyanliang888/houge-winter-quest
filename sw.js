@@ -1,4 +1,4 @@
-const CACHE = "winterquest-v11";
+const CACHE = "winterquest-v12";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
